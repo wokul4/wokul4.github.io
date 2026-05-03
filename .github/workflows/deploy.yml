@@ -1,0 +1,44 @@
+name: Deploy Hexo to GitHub Pages
+
+on:
+  push:
+    branches:
+      - source
+
+permissions:
+  contents: write
+
+jobs:
+  build-and-deploy:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout source
+        uses: actions/checkout@v4
+        with:
+          # 完整 git 历史，Hexo 可能需要用于文章日期等
+          fetch-depth: 0
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Generate static files
+        run: npx hexo generate
+
+      - name: Deploy to master branch
+        uses: peaceiris/actions-gh-pages@v3
+        with:
+          github_token: ${{ secrets.GITHUB_TOKEN }}
+          publish_dir: ./public
+          publish_branch: master
+          commit_message: 'Deploy: ${{ github.sha }}'
+          full_commit_message: |
+            Auto-deploy from commit ${{ github.sha }}
+
+            Triggered by: ${{ github.event.head_commit.message }}
