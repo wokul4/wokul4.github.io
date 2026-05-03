@@ -22,11 +22,59 @@ body {
   background-color: #fff; /* 设置文章背景颜色为白色 */
   background-color: rgba(255, 255, 255, 0.7); /* 半透明白色背景 */
   padding: 2rem; /* 设置文章内容的内边距，确保内容不贴边 */
-  color: #111; /* 设置文章文字颜色为深色（使文字更容易阅读） */
+  color: #222; /* 设置文章文字颜色为深色（使文字更容易阅读） */
   min-height: 60vh; /* 设置文章区域的最小高度为视口高度的100%，确保当文章内容少时，背景不会消失 */
   border-radius: 15px; /* 设置圆角效果，使文章区域的四个角呈圆形 */
   box-shadow: 0 0 20px rgba(0, 0, 0, 0.1); /* 添加阴影效果，给文章区域添加层次感 */
   position: relative; /* 设置相对定位，以便以后可以在这个区域内使用绝对定位插入其他元素 */
+
+  // 字体
+  font-size: 17px;
+  line-height: 1.8;
+  font-weight: 400;
+
+  // 段落
+  p {
+    margin: 1em 0;
+  }
+
+  // 标题
+  h1, h2, h3, h4, h5, h6 {
+    margin: 1.5em 0 0.5em;
+    font-weight: 600;
+    color: #111;
+    line-height: 1.4;
+  }
+
+  // 链接
+  a {
+    color: #0366d6;
+  }
+
+  // 代码
+  code {
+    background: rgba(0, 0, 0, 0.06);
+    padding: 2px 6px;
+    border-radius: 3px;
+    font-size: 0.9em;
+    color: #d63384;
+  }
+
+  // 引用
+  blockquote {
+    margin: 1em 0;
+    padding: 0.5em 1em;
+    border-left: 4px solid #0366d6;
+    background: rgba(0, 0, 0, 0.03);
+    border-radius: 0 4px 4px 0;
+    color: #555;
+  }
+
+  // 列表
+  ul, ol {
+    padding-left: 2em;
+    line-height: 1.8;
+  }
 }
 
 /* 给文字加上阴影，使文字更加清晰 */
@@ -161,3 +209,115 @@ body {
     background: transparent;
   }
 }
+
+// ---------------------------------------------------------------
+// Showcase Post — 专题展示型文章模板
+// 使用方式：在文章 Markdown 中用 <div class="showcase-post-layout"> 包裹内容
+// 仅作用于该 wrapper 内部，不污染普通文章
+// ---------------------------------------------------------------
+
+.showcase-post-layout
+  max-width 1180px
+  margin 0 auto
+
+  .showcase-tabs
+    display grid
+    grid-template-columns repeat(auto-fit, minmax(120px, 1fr))
+    gap 12px
+    margin-bottom 28px
+    padding 8px
+    border-radius 16px
+    background rgba(245, 245, 245, .86)
+    box-shadow 0 2px 12px rgba(0, 0, 0, .06)
+
+    a
+      display block
+      text-align center
+      padding 10px 16px
+      border-radius 12px
+      color #555
+      text-decoration none
+      transition all .2s ease
+
+      &:hover,
+      &.active
+        background #fff
+        color #222
+        box-shadow 0 2px 8px rgba(0, 0, 0, .08)
+
+  .showcase-card
+    margin-bottom 28px
+    padding 52px 58px
+    border-radius 18px
+    background rgba(255, 255, 255, .9)
+    box-shadow 0 8px 28px rgba(0, 0, 0, .08)
+
+    h1, h2, h3, h4, h5, h6
+      margin-top 0
+      color #111
+
+    p
+      line-height 1.9
+      margin-bottom 16px
+      color #333
+
+  .showcase-quote
+    margin-bottom 22px
+    font-size 20px
+    line-height 1.8
+    color #222
+
+  .showcase-divider
+    margin 46px 0 32px
+    border 0
+    border-top 1px solid rgba(0, 0, 0, .12)
+
+  .showcase-image-grid
+    display grid
+    grid-template-columns repeat(3, 1fr)
+    gap 18px
+
+    img
+      width 100%
+      display block
+      border-radius 10px
+      box-shadow 0 4px 14px rgba(0, 0, 0, .18)
+      transition transform .2s ease, box-shadow .2s ease
+
+      &:hover
+        transform scale(1.02)
+        box-shadow 0 8px 24px rgba(0, 0, 0, .24)
+
+  .showcase-meta-grid
+    display grid
+    grid-template-columns repeat(auto-fit, minmax(180px, 1fr))
+    gap 14px
+    margin 24px 0
+
+    .showcase-meta-item
+      padding 14px 16px
+      border-radius 12px
+      background rgba(0, 0, 0, .035)
+
+  .showcase-link-list
+    margin 0
+    padding-left 1.2em
+
+  // 移动端适配
+  @media screen and (max-width: 767px)
+    .showcase-tabs
+      display flex
+      overflow-x auto
+      gap 8px
+
+      a
+        flex 0 0 auto
+        min-width 108px
+
+    .showcase-card
+      padding 28px 20px
+      border-radius 14px
+
+    .showcase-image-grid
+      grid-template-columns 1fr
+      gap 14px

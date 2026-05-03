@@ -7,6 +7,12 @@ custom_file_path:
   postBodyEnd: source/_data/post-body-end.swig
   bodyEnd: source/_data/body-end.swig
 
+# ---- 图片点击放大（使用 mediumzoom，轻量无依赖） ----
+mediumzoom: true
+
+# ---- 图片懒加载 ----
+lazyload: true
+
 # ---- 本地搜索 ----
 local_search:
   enable: true
@@ -22,8 +28,40 @@ codeblock:
     show_result: true
     style: flat
 
+# ---- 阅读进度条 ----
+reading_progress:
+  enable: true
+  position: top
+  color: "#37c6c0"
+  height: 3px
+
+# ---- 文章目录 ----
+toc:
+  enable: true
+  number: true
+  wrap: false
+  expand_all: false
+  max_depth: 6
+
+# ---- 访问统计 ----
+busuanzi_count:
+  enable: true
+  total_visitors: true
+  total_visitors_icon: fa fa-user
+  total_views: true
+  total_views_icon: fa fa-eye
+  post_views: true
+  post_views_icon: fa fa-eye
+
 # ---- 菜单导航 ----
 menu:
+  home: / || fa fa-home
+  about: /about/ || fa fa-user
+  links: /links/ || fa fa-link
+  photos: /photos/ || fa fa-camera
+  tags: /tags/ || fa fa-tags
+  categories: /categories/ || fa fa-th
+  archives: /archives/ || fa fa-archive
   rss: /atom.xml || fa fa-rss
   sitemap: /sitemap/ || fa fa-sitemap
 
