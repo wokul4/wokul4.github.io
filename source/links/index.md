@@ -2,9 +2,9 @@
 title: 友链
 ---
 
-## 朋友们
-
-TODO: 在此添加友情链接。
+## wokul
+本人搭建的第一个网站
+(http://www.wokul4.top/)
 
 <!-- 示例格式：
 ### [站点名称](https://example.com)
