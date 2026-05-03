@@ -1,0 +1,8 @@
+写文章
+hexo new "你的文章标题"
+
+上传
+hexo clean && hexo g && hexo s
+hexo d
+
+https://wokul4.github.io

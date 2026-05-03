@@ -1,0 +1,94 @@
+// 设置全站背景图
+body {
+  background: url('/images/星之终途 (6).jpg') no-repeat center center fixed;
+  background-size: cover;
+  min-height: 100vh;
+}
+
+// 设置内容区半透明白色背景，提升文字可读性
+.site-content {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  justify-content: center; // 内容垂直居中，可选
+  background-color: rgba(0, 0, 0, 0.6);
+  padding: 2rem;
+  border-radius: 15px;
+  box-shadow: 0 0 20px rgba(0,0,0,0.1);
+}
+
+/* 正文样式优化 */
+.post-body {
+  background-color: #fff; /* 设置文章背景颜色为白色 */
+  background-color: rgba(255, 255, 255, 0.7); /* 半透明白色背景 */
+  padding: 2rem; /* 设置文章内容的内边距，确保内容不贴边 */
+  color: #111; /* 设置文章文字颜色为深色（使文字更容易阅读） */
+  min-height: 60vh; /* 设置文章区域的最小高度为视口高度的100%，确保当文章内容少时，背景不会消失 */
+  border-radius: 15px; /* 设置圆角效果，使文章区域的四个角呈圆形 */
+  box-shadow: 0 0 20px rgba(0, 0, 0, 0.1); /* 添加阴影效果，给文章区域添加层次感 */
+  position: relative; /* 设置相对定位，以便以后可以在这个区域内使用绝对定位插入其他元素 */
+}
+
+/* 给文字加上阴影，使文字更加清晰 */
+.post-body {
+  text-shadow: 1px 1px 3px rgba(255, 255, 255, 0.7); /* 黑色阴影，提升文字可读性 */
+}
+
+/* 居中显示文章中的图片 */
+.post-body img {
+  display: block; /* 将图片显示为块级元素，使其独占一行 */
+  margin: 1rem auto; /* 设置图片的上下边距为1rem，左右边距为自动，确保图片水平居中 */
+  max-width: 150%; /* 确保图片的宽度不会超出容器的宽度，自动缩放 */
+  border-radius: 10px; /* 给图片添加圆角效果，使其更加柔和 */
+}
+
+.post-meta time,
+.post-copyright {
+  color: #000 !important;
+}
+
+// ---------------------------------------------------------------
+// 全站浮动音乐播放器 (APlayer)
+// fixed 模式默认固定在左下角，此处仅做微调
+// ---------------------------------------------------------------
+
+// 桌面端：让播放器略微抬升，不与底部贴紧
+.aplayer-fixed {
+  z-index: 999;
+
+  .aplayer-body {
+    margin-bottom: 0;
+  }
+
+  .aplayer-mini .aplayer-info {
+    // mini 模式下保持紧凑
+  }
+}
+
+// 移动端适配
+@media (max-width: 768px) {
+  .aplayer-fixed {
+    // mini 模式自带小尺寸按钮，不会遮挡正文
+    // 展开时覆盖在页面上方，不挤压内容
+    z-index: 1000;
+  }
+}
+
+// ---------------------------------------------------------------
+// Giscus 评论容器
+// 与文章正文保持间距，不破坏现有布局
+// ---------------------------------------------------------------
+
+.giscus-container {
+  margin-top: 2rem;
+  padding: 1rem 0;
+  // 继承文章区域的半透明背景风格，保持一致
+  background-color: rgba(255, 255, 255, 0.7);
+  border-radius: 15px;
+  padding: 1.5rem 2rem;
+
+  // Giscus iframe 自身不需要额外背景
+  iframe {
+    background: transparent;
+  }
+}

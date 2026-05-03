@@ -1,0 +1,10 @@
+# NexT 主题配置覆盖
+# 此文件通过 NexT 的 _data 机制合并到主题配置中，无需修改 themes/next/_config.yml
+# 参见: https://theme-next.org/docs/getting-started/#Theme-NexT-Configuration
+
+# 启用自定义文件注入 (custom_file_path)
+# 在默认配置基础上添加 head / postBodyEnd / bodyEnd 注入点，保留已有 style 注入
+custom_file_path:
+  head: source/_data/head.swig
+  postBodyEnd: source/_data/post-body-end.swig
+  bodyEnd: source/_data/body-end.swig
