@@ -49,6 +49,75 @@ body {
 
 // ---------------------------------------------------------------
 // 全站浮动音乐播放器 (APlayer)
+// ---------------------------------------------------------------
+
+.aplayer-fixed {
+  z-index: 999;
+}
+
+// ---------------------------------------------------------------
+// 站点地图页面样式
+// ---------------------------------------------------------------
+
+.sitemap-page {
+  h2 {
+    margin: 1.5em 0 0.5em;
+    padding-bottom: 0.3em;
+    border-bottom: 1px solid #eee;
+    font-size: 1.4em;
+  }
+
+  > p {
+    color: #999;
+    font-size: 0.9em;
+    margin-bottom: 1em;
+  }
+}
+
+.sitemap-post-list {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+
+  li {
+    padding: 0.6em 0;
+    border-bottom: 1px dashed #f0f0f0;
+
+    &:last-child {
+      border-bottom: none;
+    }
+  }
+}
+
+.sitemap-post-date {
+  color: #999;
+  font-size: 0.85em;
+  margin-right: 0.8em;
+  white-space: nowrap;
+}
+
+.sitemap-post-title {
+  font-size: 1em;
+  font-weight: 500;
+}
+
+.sitemap-post-meta {
+  color: #888;
+  font-size: 0.8em;
+  margin-left: 1em;
+
+  a {
+    color: #888;
+    margin-right: 0.3em;
+
+    &:hover {
+      color: #222;
+    }
+  }
+}
+
+// ---------------------------------------------------------------
+// 全站浮动音乐播放器 (APlayer)
 // fixed 模式默认固定在左下角，此处仅做微调
 // ---------------------------------------------------------------
 

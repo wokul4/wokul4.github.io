@@ -1,17 +1,10 @@
-<style>
-.aplayer-fixed {
-  z-index: 9999 !important;
-}
-</style>
-
 <script src="https://cdn.jsdelivr.net/npm/aplayer/dist/APlayer.min.js"></script>
 <div id="aplayer-container"></div>
 <script>
 (function() {
   function init(localData) {
     if (typeof APlayer === 'undefined') {
-      setTimeout(function() { init(localData); }, 500);
-      return;
+      return setTimeout(function() { init(localData); }, 500);
     }
     try {
       new APlayer({
@@ -28,11 +21,30 @@
         theme: '#b7daff',
         audio: localData || []
       });
+      moveToRight();
     } catch(e) {
       console.error('APlayer:', e);
     }
   }
 
+  function moveToRight() {
+    // 等待 APlayer 渲染完成，将播放器定位到右下角
+    var t = setInterval(function() {
+      var el = document.querySelector('.aplayer-fixed');
+      if (el) {
+        el.style.setProperty('left', 'auto', 'important');
+        el.style.setProperty('right', '0', 'important');
+      }
+      var body = document.querySelector('.aplayer-fixed .aplayer-body');
+      if (body) {
+        body.style.setProperty('left', 'auto', 'important');
+        body.style.setProperty('right', '0', 'important');
+      }
+    }, 100);
+    setTimeout(function() { clearInterval(t); }, 5000);
+  }
+
+  // ---- 数据加载 ----
   fetch('/music/playlist.json')
     .then(function(r) { return r.json(); })
     .then(function(data) {

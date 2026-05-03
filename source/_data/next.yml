@@ -1,10 +1,32 @@
 # NexT 主题配置覆盖
 # 此文件通过 NexT 的 _data 机制合并到主题配置中，无需修改 themes/next/_config.yml
-# 参见: https://theme-next.org/docs/getting-started/#Theme-NexT-Configuration
 
-# 启用自定义文件注入 (custom_file_path)
-# 在默认配置基础上添加 head / postBodyEnd / bodyEnd 注入点，保留已有 style 注入
+# 启用自定义文件注入
 custom_file_path:
   head: source/_data/head.swig
   postBodyEnd: source/_data/post-body-end.swig
   bodyEnd: source/_data/body-end.swig
+
+# ---- 本地搜索 ----
+local_search:
+  enable: true
+  trigger: auto
+  top_n_per_article: 1
+  unescape: false
+  preload: true
+
+# ---- 代码块复制按钮 ----
+codeblock:
+  copy_button:
+    enable: true
+    show_result: true
+    style: flat
+
+# ---- 菜单导航 ----
+menu:
+  rss: /atom.xml || fa fa-rss
+  sitemap: /sitemap/ || fa fa-sitemap
+
+# ---- 关注方式 ----
+follow_me:
+  RSS: /atom.xml || fa fa-rss
