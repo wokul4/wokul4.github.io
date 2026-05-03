@@ -69,3 +69,25 @@
     });
 })();
 </script>
+
+<!-- Giscus 评论系统 -->
+{% if page.layout == 'post' or page.comments %}
+<div class="giscus-container">
+  <script src="https://giscus.app/client.js"
+    data-repo="wokul4/wokul4.github.io"
+    data-repo-id="R_kgDOOWsRXA"
+    data-category="Announcements"
+    data-category-id="DIC_kwDOOWsRXM4C8QFd"
+    data-mapping="pathname"
+    data-strict="0"
+    data-reactions-enabled="1"
+    data-emit-metadata="0"
+    data-input-position="bottom"
+    data-theme="preferred_color_scheme"
+    data-lang="zh-CN"
+    data-loading="lazy"
+    crossorigin="anonymous"
+    async>
+  </script>
+</div>
+{% endif %}
