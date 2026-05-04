@@ -100,77 +100,55 @@ document.addEventListener('DOMContentLoaded', function() {
   var menu = document.getElementById('menu');
   if (!menu) return;
 
-  // ----- 收集所有菜单项供移动端使用 -----
-  var allMenuItems = menu.querySelectorAll('.menu-item');
-  var mobileLinks = [];
-  allMenuItems.forEach(function(li) {
-    var a = li.querySelector('a');
-    if (!a) return;
-    var href = a.getAttribute('href');
-    var text = a.textContent.trim();
-    if (!text) return;
-    mobileLinks.push({ href: href, text: text });
-  });
-
-  // ----- 桌面端：构建 "更多" 下拉 -----
+  // 找到低频菜单项
   var moveItems = ['about', 'links', 'photos', 'rss', 'sitemap', 'writing'];
   var itemsToMove = [];
   moveItems.forEach(function(name) {
     var el = menu.querySelector('.menu-item-' + name);
     if (el) itemsToMove.push(el);
   });
+  if (itemsToMove.length === 0) return;
 
-  if (itemsToMove.length > 0) {
-    itemsToMove.forEach(function(el) { el.parentNode.removeChild(el); });
+  // 从菜单中移除
+  itemsToMove.forEach(function(el) { el.parentNode.removeChild(el); });
 
-    var banner = document.querySelector('.site-brand-container') ||
-                 document.querySelector('.header-inner') ||
-                 document.querySelector('.header');
-    if (banner) {
-      var navMore = document.createElement('div');
-      navMore.id = 'nav-more-ready';
-      navMore.className = 'nav-more';
+  // 找到横幅容器
+  var banner = document.querySelector('.site-brand-container') ||
+               document.querySelector('.header-inner') ||
+               document.querySelector('.header');
+  if (!banner) return;
 
-      var toggle = document.createElement('span');
-      toggle.className = 'nav-more-toggle';
-      toggle.innerHTML = '更多<span class="arrow">&#9660;</span>';
+  // 构建 "更多" 按钮
+  var navMore = document.createElement('div');
+  navMore.id = 'nav-more-ready';
+  navMore.className = 'nav-more';
 
-      var dropdown = document.createElement('ul');
-      dropdown.className = 'nav-more-menu';
-      itemsToMove.forEach(function(el) { dropdown.appendChild(el); });
+  var toggle = document.createElement('span');
+  toggle.className = 'nav-more-toggle';
+  toggle.innerHTML = '更多<span class="arrow">&#9660;</span>';
 
-      navMore.appendChild(toggle);
-      navMore.appendChild(dropdown);
-      banner.appendChild(navMore);
+  var dropdown = document.createElement('ul');
+  dropdown.className = 'nav-more-menu';
 
-      toggle.addEventListener('click', function(e) {
-        e.stopPropagation();
-        navMore.classList.toggle('is-open');
-        toggle.classList.toggle('is-open');
-      });
+  itemsToMove.forEach(function(el) { dropdown.appendChild(el); });
 
-      document.addEventListener('click', function(e) {
-        if (!navMore.contains(e.target)) {
-          navMore.classList.remove('is-open');
-          toggle.classList.remove('is-open');
-        }
-      });
-    }
-  }
+  navMore.appendChild(toggle);
+  navMore.appendChild(dropdown);
+  banner.appendChild(navMore);
 
-  // ----- 移动端：完整菜单 -----
-  var mobileMenu = document.createElement('nav');
-  mobileMenu.className = 'mobile-full-menu';
-
-  mobileLinks.forEach(function(item) {
-    var a = document.createElement('a');
-    a.setAttribute('href', item.href);
-    a.textContent = item.text;
-    mobileMenu.appendChild(a);
+  // 展开/收起
+  toggle.addEventListener('click', function(e) {
+    e.stopPropagation();
+    navMore.classList.toggle('is-open');
+    toggle.classList.toggle('is-open');
   });
 
-  var siteNav = document.querySelector('.site-nav');
-  var target = siteNav && siteNav.parentNode ? siteNav.parentNode : menu.parentNode;
-  if (target) target.appendChild(mobileMenu);
+  // 点击外部关闭
+  document.addEventListener('click', function(e) {
+    if (!navMore.contains(e.target)) {
+      navMore.classList.remove('is-open');
+      toggle.classList.remove('is-open');
+    }
+  });
 });
 </script>

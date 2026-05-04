@@ -255,11 +255,7 @@ body {
   &.is-open .nav-more-menu
     display block
 
-// 手机端完整菜单（默认隐藏）
-.mobile-full-menu
-  display none
-
-// 移动端适配
+// 移动端隐藏 "更多" 按钮
 @media (max-width: 767px)
   .nav-more
     display none !important
@@ -272,34 +268,6 @@ body {
   .site-content
     padding 1rem
     border-radius 8px
-
-  // 手机端完整菜单
-  .mobile-full-menu
-    display flex
-    flex-wrap wrap
-    justify-content center
-    align-items center
-    gap 6px 8px
-    margin 12px auto 0
-    padding 0 10px 10px
-    max-width 100%
-    box-sizing border-box
-
-  .mobile-full-menu a
-    display inline-flex
-    align-items center
-    justify-content center
-    padding 6px 10px
-    border-radius 999px
-    background rgba(255, 255, 255, .7)
-    color #444
-    font-size 13px
-    line-height 1.4
-    text-decoration none
-    box-shadow 0 1px 4px rgba(0, 0, 0, .08)
-
-  .mobile-full-menu a:hover
-    background rgba(255, 255, 255, .92)
 
 // ---------------------------------------------------------------
 // 全站浮动音乐播放器 (APlayer)
