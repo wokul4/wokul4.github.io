@@ -53,6 +53,16 @@ busuanzi_count:
   post_views: true
   post_views_icon: fa fa-eye
 
+# ---- SEO / 页面标题 ----
+index_with_subtitle: true
+
+# ---- Creative Commons ----
+creative_commons:
+  license: by-nc-sa
+  sidebar: false
+  post: true
+  language:
+
 # ---- 菜单导航 ----
 menu:
   home: / || fa fa-home
@@ -64,6 +74,7 @@ menu:
   archives: /archives/ || fa fa-archive
   rss: /atom.xml || fa fa-rss
   sitemap: /sitemap/ || fa fa-sitemap
+  writing: /write-guide/ || fa fa-pen
 
 # ---- 关注方式 ----
 follow_me:

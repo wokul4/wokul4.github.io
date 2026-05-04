@@ -8,6 +8,8 @@ title: 关于
 
 记录技术、生活和一些乱七八糟的想法。
 
+<!-- TODO: 补充个人简介、技能方向、博客内容方向 -->
+
 ## 这个博客
 
 主要记录以下内容：
@@ -31,8 +33,10 @@ title: 关于
 
 这个博客使用 [Hexo](https://hexo.io/) 生成，主题为 [NexT](https://theme-next.js.org/)，部署在 [GitHub Pages](https://pages.github.com/)。
 
+<!-- TODO: 补充 GitHub 链接、RSS 链接、联系方式 -->
+
 ## 联系
 
 - GitHub: [wokul4](https://github.com/wokul4)
 - RSS: [/atom.xml](/atom.xml)
-- Email: TODO（后续补充）
+<!-- TODO: 如需公开邮箱，请在此补充 -->
