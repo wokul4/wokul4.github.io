@@ -509,3 +509,68 @@ body {
 
   .bg-switcher-panel
     min-width 120px
+
+// ========== 首页文章卡片统一高度 ==========
+// 只作用于列表页（.content.index），不影响文章详情页（.content.post）
+.content.index .post-block
+  min-height 520px
+  max-height 640px
+  margin-bottom 60px
+  overflow hidden
+  display flex
+  flex-direction column
+
+  .post-header
+    flex-shrink 0
+
+  .post-body
+    flex 1 1 auto
+    overflow hidden
+    position relative
+
+    &::after
+      content ''
+      position absolute
+      left 0
+      right 0
+      bottom 0
+      height 36px
+      pointer-events none
+      background linear-gradient(to bottom, rgba(255,255,255,0), rgba(255,255,255,.92))
+
+  .post-footer
+    flex-shrink 0
+
+// 首页 showcase / diary-card 不被裁太狠
+.content.index .showcase-post-layout
+  min-height 300px
+  max-height 460px
+  overflow hidden
+
+.content.index .showcase-card
+  min-height 260px
+  max-height 420px
+  overflow hidden
+
+.content.index .diary-card
+  min-height 240px
+  max-height 380px
+  overflow hidden
+
+// 手机端调低一点
+@media screen and (max-width: 767px)
+  .content.index .post-block
+    min-height 420px
+    max-height 520px
+
+  .content.index .showcase-post-layout
+    min-height 220px
+    max-height 360px
+
+  .content.index .showcase-card
+    min-height 200px
+    max-height 320px
+
+  .content.index .diary-card
+    min-height 180px
+    max-height 300px
