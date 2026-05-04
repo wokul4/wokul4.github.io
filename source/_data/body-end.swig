@@ -91,3 +91,51 @@
   </script>
 </div>
 {% endif %}
+
+<!-- 导航栏 "更多" 下拉菜单 -->
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+  var menu = document.getElementById('menu');
+  if (!menu || menu.classList.contains('nav-more-ready')) return;
+  menu.classList.add('nav-more-ready');
+
+  var moveItems = ['about', 'links', 'photos', 'rss', 'sitemap', 'writing'];
+  var itemsToMove = [];
+  moveItems.forEach(function(name) {
+    var el = menu.querySelector('.menu-item-' + name);
+    if (el) itemsToMove.push(el);
+  });
+  if (itemsToMove.length === 0) return;
+
+  itemsToMove.forEach(function(el) { el.parentNode.removeChild(el); });
+
+  var moreLi = document.createElement('li');
+  moreLi.className = 'nav-more';
+
+  var toggle = document.createElement('span');
+  toggle.className = 'nav-more-toggle';
+  toggle.innerHTML = '<i class="fa fa-ellipsis-h fa-fw"></i>更多<span class="arrow">&#9660;</span>';
+
+  var dropdown = document.createElement('ul');
+  dropdown.className = 'nav-more-menu';
+
+  itemsToMove.forEach(function(el) { dropdown.appendChild(el); });
+
+  moreLi.appendChild(toggle);
+  moreLi.appendChild(dropdown);
+  menu.appendChild(moreLi);
+
+  toggle.addEventListener('click', function(e) {
+    e.stopPropagation();
+    var isOpen = dropdown.classList.toggle('is-open');
+    toggle.classList.toggle('is-open', isOpen);
+  });
+
+  document.addEventListener('click', function(e) {
+    if (!moreLi.contains(e.target)) {
+      dropdown.classList.remove('is-open');
+      toggle.classList.remove('is-open');
+    }
+  });
+});
+</script>

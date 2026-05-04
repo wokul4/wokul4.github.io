@@ -170,6 +170,118 @@ body {
 }
 
 // ---------------------------------------------------------------
+// 导航栏 "更多" 下拉菜单
+// ---------------------------------------------------------------
+
+.nav-more
+  position relative
+  display inline-block
+  list-style none
+  margin 0 10px
+
+  .nav-more-toggle
+    display inline-block
+    padding 0 10px
+    line-height inherit
+    cursor pointer
+    color var(--link-color)
+    border-bottom 2px solid transparent
+    transition all .2s
+
+    &:hover
+      color var(--link-hover-color)
+
+    // 小三角箭头
+    .arrow
+      display inline-block
+      margin-left 4px
+      font-size 0.8em
+      transition transform .2s
+
+    &.is-open .arrow
+      transform rotate(180deg)
+
+  // 下拉面板
+  .nav-more-menu
+    position absolute
+    top 100%
+    left 50%
+    transform translateX(-50%)
+    min-width 140px
+    padding 8px 0
+    margin 4px 0 0
+    background rgba(255, 255, 255, .95)
+    border-radius 10px
+    box-shadow 0 4px 20px rgba(0, 0, 0, .14)
+    z-index 1000
+    opacity 0
+    visibility hidden
+    transition opacity .2s, visibility .2s
+    text-align center
+
+    &.is-open
+      opacity 1
+      visibility visible
+
+    li
+      display block
+      list-style none
+      margin 0
+      padding 0
+
+    a
+      display block
+      padding 8px 20px
+      color #555
+      font-size 0.95em
+      line-height 1.6
+      white-space nowrap
+      text-decoration none
+      transition background .15s
+
+      &:hover
+        background rgba(0, 0, 0, .06)
+        color #222
+
+      i
+        margin-right 6px
+
+// 移动端：下拉菜单改为内联展开，不弹出
+@media (max-width: 767px)
+  .nav-more
+    display block
+    margin 0 10px
+
+    .nav-more-toggle
+      display block
+      padding 10px 0
+
+    .nav-more-menu
+      position static
+      transform none
+      background transparent
+      box-shadow none
+      border-radius 0
+      padding 0 0 0 16px
+      margin 0
+      opacity 1
+      visibility visible
+      display none
+      text-align left
+
+      &.is-open
+        display block
+
+      a
+        padding 6px 0
+        color var(--link-color)
+        font-size 1em
+
+        &:hover
+          background transparent
+          color var(--link-hover-color)
+
+// ---------------------------------------------------------------
 // 全站浮动音乐播放器 (APlayer)
 // fixed 模式默认固定在左下角，此处仅做微调
 // ---------------------------------------------------------------
