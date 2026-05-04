@@ -56,6 +56,9 @@ busuanzi_count:
 # ---- SEO / 页面标题 ----
 index_with_subtitle: true
 
+# ---- 首页文章展示 ----
+excerpt_description: false
+
 # ---- Creative Commons ----
 creative_commons:
   license: by-nc-sa
