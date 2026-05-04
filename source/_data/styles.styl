@@ -255,15 +255,10 @@ body {
   &.is-open .nav-more-menu
     display block
 
-// 移动端适配
+// 移动端隐藏 "更多" 按钮
 @media (max-width: 767px)
   .nav-more
-    top 16px
-    right 14px
-
-    .nav-more-toggle
-      padding 6px 12px
-      font-size 0.85em
+    display none !important
 
 // ---------------------------------------------------------------
 // 全站浮动音乐播放器 (APlayer)
