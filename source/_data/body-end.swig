@@ -164,7 +164,13 @@ document.addEventListener('DOMContentLoaded', function () {
     { name: '默认', value: 'default', url: '/images/星之终途 (6).jpg' },
     { name: '背景 1', value: 'bg-1', url: '/images/backgrounds/bg-1.jpg' },
     { name: '背景 2', value: 'bg-2', url: '/images/backgrounds/bg-2.jpg' },
-    { name: '背景 3', value: 'bg-3', url: '/images/backgrounds/bg-3.jpg' }
+    { name: '背景 3', value: 'bg-3', url: '/images/backgrounds/bg-3.jpg' },
+    { name: '背景 4', value: 'bg-4', url: '/images/backgrounds/恋狱～月狂病FHD (8).jpg' },
+    { name: '背景 5', value: 'bg-5', url: '/images/backgrounds/恋狱～月狂病FHD (17).jpg' },
+    { name: '背景 6', value: 'bg-6', url: '/images/backgrounds/恋狱～月狂病FHD (19).jpg' },
+    { name: '背景 7', value: 'bg-7', url: '/images/backgrounds/流星世界演绎者雪纺・迈克杜格尔 (4).jpg' },
+    { name: '背景 8', value: 'bg-8', url: '/images/backgrounds/bg-1.jpg' },
+    { name: '背景 9', value: 'bg-9', url: '/images/backgrounds/bg-2.jpg' }
   ];
 
   function getStorage() {
