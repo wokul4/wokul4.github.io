@@ -170,32 +170,41 @@ body {
 }
 
 // ---------------------------------------------------------------
-// 导航栏 "更多" 下拉菜单
+// 横幅右上角 "更多" 下拉菜单
 // ---------------------------------------------------------------
 
-.nav-more
+// 父容器开启定位基准
+.site-brand-container
   position relative
-  display inline-block
-  list-style none
-  margin 0 10px
 
+.nav-more
+  position absolute
+  top 24px
+  right 32px
+  z-index 1000
+
+  // 圆形按钮
   .nav-more-toggle
-    display inline-block
-    padding 0 10px
-    line-height inherit
+    display inline-flex
+    align-items center
+    gap 4px
+    padding 8px 16px
+    border-radius 999px
+    font-size 0.95em
+    line-height 1.4
+    color #444
     cursor pointer
-    color var(--link-color)
-    border-bottom 2px solid transparent
-    transition all .2s
+    user-select none
+    background rgba(255, 255, 255, .85)
+    box-shadow 0 2px 8px rgba(0, 0, 0, .10)
+    transition background .2s, box-shadow .2s
 
     &:hover
-      color var(--link-hover-color)
+      background rgba(255, 255, 255, .97)
+      box-shadow 0 4px 14px rgba(0, 0, 0, .16)
 
-    // 小三角箭头
     .arrow
-      display inline-block
-      margin-left 4px
-      font-size 0.8em
+      font-size 0.7em
       transition transform .2s
 
     &.is-open .arrow
@@ -204,23 +213,19 @@ body {
   // 下拉面板
   .nav-more-menu
     position absolute
-    top 100%
     right 0
-    min-width 140px
+    top calc(100% + 10px)
+    min-width 160px
     padding 8px 0
-    margin 4px 0 0
-    background rgba(255, 255, 255, .95)
-    border-radius 10px
-    box-shadow 0 4px 20px rgba(0, 0, 0, .14)
+    background rgba(255, 255, 255, .96)
+    border-radius 12px
+    box-shadow 0 8px 24px rgba(0, 0, 0, .14)
     z-index 1000
-    opacity 0
-    visibility hidden
-    transition opacity .2s, visibility .2s
-    text-align center
+    display none
+    overflow hidden
 
     &.is-open
-      opacity 1
-      visibility visible
+      display block
 
     li
       display block
@@ -229,11 +234,13 @@ body {
       padding 0
 
     a
-      display block
-      padding 8px 20px
-      color #555
+      display flex
+      align-items center
+      gap 8px
+      padding 10px 18px
+      color #444
       font-size 0.95em
-      line-height 1.6
+      line-height 1.5
       white-space nowrap
       text-decoration none
       transition background .15s
@@ -243,42 +250,19 @@ body {
         color #222
 
       i
-        margin-right 6px
+        width 16px
+        text-align center
+        color #888
 
-// 移动端：下拉菜单改为内联展开，不弹出
+// 移动端适配
 @media (max-width: 767px)
   .nav-more
-    display block
-    margin 0 10px
+    top 16px
+    right 14px
 
     .nav-more-toggle
-      display block
-      padding 10px 0
-
-    .nav-more-menu
-      position static
-      transform none
-      background transparent
-      box-shadow none
-      border-radius 0
-      padding 0 0 0 16px
-      margin 0
-      opacity 1
-      visibility visible
-      display none
-      text-align left
-
-      &.is-open
-        display block
-
-      a
-        padding 6px 0
-        color var(--link-color)
-        font-size 1em
-
-        &:hover
-          background transparent
-          color var(--link-hover-color)
+      padding 6px 12px
+      font-size 0.85em
 
 // ---------------------------------------------------------------
 // 全站浮动音乐播放器 (APlayer)

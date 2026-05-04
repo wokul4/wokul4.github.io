@@ -92,13 +92,15 @@
 </div>
 {% endif %}
 
-<!-- 导航栏 "更多" 下拉菜单 -->
+<!-- 横幅右上角 "更多" 下拉菜单 -->
 <script>
 document.addEventListener('DOMContentLoaded', function() {
-  var menu = document.getElementById('menu');
-  if (!menu || menu.classList.contains('nav-more-ready')) return;
-  menu.classList.add('nav-more-ready');
+  if (document.getElementById('nav-more-ready')) return;
 
+  var menu = document.getElementById('menu');
+  if (!menu) return;
+
+  // 找到低频菜单项
   var moveItems = ['about', 'links', 'photos', 'rss', 'sitemap', 'writing'];
   var itemsToMove = [];
   moveItems.forEach(function(name) {
@@ -107,33 +109,44 @@ document.addEventListener('DOMContentLoaded', function() {
   });
   if (itemsToMove.length === 0) return;
 
+  // 从菜单中移除
   itemsToMove.forEach(function(el) { el.parentNode.removeChild(el); });
 
-  var moreLi = document.createElement('li');
-  moreLi.className = 'nav-more';
+  // 找到横幅容器
+  var banner = document.querySelector('.site-brand-container') ||
+               document.querySelector('.header-inner') ||
+               document.querySelector('.header');
+  if (!banner) return;
+
+  // 构建 "更多" 按钮
+  var navMore = document.createElement('div');
+  navMore.id = 'nav-more-ready';
+  navMore.className = 'nav-more';
 
   var toggle = document.createElement('span');
   toggle.className = 'nav-more-toggle';
-  toggle.innerHTML = '<i class="fa fa-ellipsis-h fa-fw"></i>更多<span class="arrow">&#9660;</span>';
+  toggle.innerHTML = '更多<span class="arrow">&#9660;</span>';
 
   var dropdown = document.createElement('ul');
   dropdown.className = 'nav-more-menu';
 
   itemsToMove.forEach(function(el) { dropdown.appendChild(el); });
 
-  moreLi.appendChild(toggle);
-  moreLi.appendChild(dropdown);
-  menu.appendChild(moreLi);
+  navMore.appendChild(toggle);
+  navMore.appendChild(dropdown);
+  banner.appendChild(navMore);
 
+  // 展开/收起
   toggle.addEventListener('click', function(e) {
     e.stopPropagation();
-    var isOpen = dropdown.classList.toggle('is-open');
-    toggle.classList.toggle('is-open', isOpen);
+    navMore.classList.toggle('is-open');
+    toggle.classList.toggle('is-open');
   });
 
+  // 点击外部关闭
   document.addEventListener('click', function(e) {
-    if (!moreLi.contains(e.target)) {
-      dropdown.classList.remove('is-open');
+    if (!navMore.contains(e.target)) {
+      navMore.classList.remove('is-open');
       toggle.classList.remove('is-open');
     }
   });
