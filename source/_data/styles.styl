@@ -513,9 +513,10 @@ body {
 // ========== 首页文章卡片统一高度 ==========
 // 只作用于列表页（.content.index），不影响文章详情页（.content.post）
 .content.index .post-block
-  min-height 520px
-  max-height 640px
+  min-height 580px
+  max-height 720px
   margin-bottom 60px
+  border-radius 16px
   overflow hidden
   display flex
   flex-direction column
@@ -543,34 +544,34 @@ body {
 
 // 首页 showcase / diary-card 不被裁太狠
 .content.index .showcase-post-layout
-  min-height 300px
-  max-height 460px
+  min-height 360px
+  max-height 520px
   overflow hidden
 
 .content.index .showcase-card
-  min-height 260px
-  max-height 420px
+  min-height 320px
+  max-height 480px
   overflow hidden
 
 .content.index .diary-card
-  min-height 240px
-  max-height 380px
+  min-height 280px
+  max-height 440px
   overflow hidden
 
 // 手机端调低一点
 @media screen and (max-width: 767px)
   .content.index .post-block
-    min-height 420px
-    max-height 520px
+    min-height 460px
+    max-height 580px
 
   .content.index .showcase-post-layout
-    min-height 220px
-    max-height 360px
+    min-height 260px
+    max-height 400px
 
   .content.index .showcase-card
-    min-height 200px
-    max-height 320px
+    min-height 240px
+    max-height 360px
 
   .content.index .diary-card
-    min-height 180px
-    max-height 300px
+    min-height 220px
+    max-height 340px
