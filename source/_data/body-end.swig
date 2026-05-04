@@ -152,3 +152,87 @@ document.addEventListener('DOMContentLoaded', function() {
   });
 });
 </script>
+
+<!-- 背景切换器 -->
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+  if (document.querySelector('.bg-switcher')) return;
+
+  var STORAGE_KEY = 'site-background';
+
+  var backgrounds = [
+    { name: '默认', value: 'default', url: '/images/backgrounds/bg-default.jpg' },
+    { name: '背景 1', value: 'bg-1', url: '/images/backgrounds/bg-1.jpg' },
+    { name: '背景 2', value: 'bg-2', url: '/images/backgrounds/bg-2.jpg' },
+    { name: '背景 3', value: 'bg-3', url: '/images/backgrounds/bg-3.jpg' }
+  ];
+
+  function getStorage() {
+    try { return localStorage.getItem(STORAGE_KEY); } catch (e) { return null; }
+  }
+
+  function setStorage(val) {
+    try { localStorage.setItem(STORAGE_KEY, val); } catch (e) {}
+  }
+
+  function findBg(val) {
+    for (var i = 0; i < backgrounds.length; i++) {
+      if (backgrounds[i].value === val) return backgrounds[i];
+    }
+    return backgrounds[0];
+  }
+
+  function applyBg(value) {
+    var bg = findBg(value);
+    document.documentElement.style.setProperty('--site-bg-image', "url('" + bg.url + "')");
+    var opts = document.querySelectorAll('.bg-switcher-option');
+    for (var i = 0; i < opts.length; i++) {
+      opts[i].classList.toggle('is-active', opts[i].getAttribute('data-bg') === bg.value);
+    }
+    setStorage(bg.value);
+  }
+
+  var switcher = document.createElement('div');
+  switcher.className = 'bg-switcher';
+
+  var toggle = document.createElement('button');
+  toggle.className = 'bg-switcher-toggle';
+  toggle.type = 'button';
+  toggle.textContent = '背景';
+
+  var panel = document.createElement('div');
+  panel.className = 'bg-switcher-panel';
+
+  for (var i = 0; i < backgrounds.length; i++) {
+    (function(bg) {
+      var opt = document.createElement('button');
+      opt.className = 'bg-switcher-option';
+      opt.type = 'button';
+      opt.setAttribute('data-bg', bg.value);
+      opt.textContent = bg.name;
+      opt.addEventListener('click', function () {
+        applyBg(bg.value);
+        switcher.classList.remove('is-open');
+      });
+      panel.appendChild(opt);
+    })(backgrounds[i]);
+  }
+
+  toggle.addEventListener('click', function (e) {
+    e.stopPropagation();
+    switcher.classList.toggle('is-open');
+  });
+
+  switcher.addEventListener('click', function (e) { e.stopPropagation(); });
+
+  document.addEventListener('click', function () {
+    switcher.classList.remove('is-open');
+  });
+
+  switcher.appendChild(toggle);
+  switcher.appendChild(panel);
+  document.body.appendChild(switcher);
+
+  applyBg(getStorage() || 'default');
+});
+</script>

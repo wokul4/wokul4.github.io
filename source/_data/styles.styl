@@ -1,6 +1,9 @@
-// 设置全站背景图
+// 设置全站背景图（支持 JS 动态切换）
+:root
+  --site-bg-image url('/images/星之终途 (6).jpg')
+
 body {
-  background: url('/images/星之终途 (6).jpg') no-repeat center center fixed;
+  background: var(--site-bg-image) no-repeat center center fixed;
   background-size: cover;
   min-height: 100vh;
 }
@@ -431,3 +434,71 @@ body {
     .showcase-image-grid
       grid-template-columns 1fr
       gap 14px
+
+// ---------------------------------------------------------------
+// 背景切换器（左下角）
+// ---------------------------------------------------------------
+
+.bg-switcher
+  position fixed
+  left 18px
+  bottom 18px
+  z-index 9998
+
+.bg-switcher-toggle
+  border 0
+  border-radius 999px
+  padding 8px 14px
+  background rgba(255, 255, 255, .82)
+  color #333
+  box-shadow 0 4px 14px rgba(0, 0, 0, .14)
+  cursor pointer
+  font-size 14px
+  transition background .2s ease, box-shadow .2s ease
+
+.bg-switcher-toggle:hover
+  background rgba(255, 255, 255, .96)
+  box-shadow 0 6px 18px rgba(0, 0, 0, .18)
+
+.bg-switcher-panel
+  position absolute
+  left 0
+  bottom calc(100% + 10px)
+  min-width 130px
+  padding 8px
+  border-radius 12px
+  background rgba(255, 255, 255, .96)
+  box-shadow 0 10px 28px rgba(0, 0, 0, .16)
+  display none
+
+.bg-switcher.is-open .bg-switcher-panel
+  display block
+
+.bg-switcher-option
+  display block
+  width 100%
+  border 0
+  border-radius 8px
+  padding 8px 10px
+  background transparent
+  color #333
+  text-align left
+  cursor pointer
+  font-size 14px
+
+.bg-switcher-option:hover,
+.bg-switcher-option.is-active
+  background rgba(0, 0, 0, .06)
+
+@media screen and (max-width: 767px)
+  .bg-switcher
+    left 12px
+    bottom 12px
+    z-index 9998
+
+  .bg-switcher-toggle
+    padding 6px 10px
+    font-size 13px
+
+  .bg-switcher-panel
+    min-width 120px
