@@ -161,7 +161,7 @@ document.addEventListener('DOMContentLoaded', function () {
   var STORAGE_KEY = 'site-background';
 
   var backgrounds = [
-    { name: '默认', value: 'default', url: '/images/backgrounds/bg-default.jpg' },
+    { name: '默认', value: 'default', url: '/images/星之终途 (6).jpg' },
     { name: '背景 1', value: 'bg-1', url: '/images/backgrounds/bg-1.jpg' },
     { name: '背景 2', value: 'bg-2', url: '/images/backgrounds/bg-2.jpg' },
     { name: '背景 3', value: 'bg-3', url: '/images/backgrounds/bg-3.jpg' }
