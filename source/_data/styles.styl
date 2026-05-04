@@ -224,9 +224,6 @@ body {
     display none
     overflow hidden
 
-    &.is-open
-      display block
-
     li
       display block
       list-style none
@@ -253,6 +250,10 @@ body {
         width 16px
         text-align center
         color #888
+
+  // 展开时显示下拉
+  &.is-open .nav-more-menu
+    display block
 
 // 移动端适配
 @media (max-width: 767px)
