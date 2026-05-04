@@ -260,6 +260,15 @@ body {
   .nav-more
     display none !important
 
+  // 修复手机端背景图裁切问题
+  body
+    background-attachment scroll
+    background-position center top
+
+  .site-content
+    padding 1rem
+    border-radius 8px
+
 // ---------------------------------------------------------------
 // 全站浮动音乐播放器 (APlayer)
 // fixed 模式默认固定在左下角，此处仅做微调
