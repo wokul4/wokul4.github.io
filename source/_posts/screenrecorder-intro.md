@@ -18,7 +18,7 @@ description: 介绍自研的 Windows 桌面录屏工具 ScreenRecorder，支持�
 
 <div class="showcase-post-layout diary-showcase-layout">
 
-<section class="showcase-card diary-card" style="background: linear-gradient(rgba(255,255,255,.9), rgba(255,255,255,.9)), url('/images/backgrounds/星之终途 (4).jpg') no-repeat center center; background-size: cover;">
+<section class="showcase-card diary-card" style="background: linear-gradient(rgba(255,255,255,.9), rgba(255,255,255,.9)), url('/images/backgrounds/夏娃年代记.jpg') no-repeat center center; background-size: cover;">
 
 <p class="showcase-quote">"轻量、原生、不打扰 — 一款为 Windows 桌面录制而生的工具。"</p>
 
