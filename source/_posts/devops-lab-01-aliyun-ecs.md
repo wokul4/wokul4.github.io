@@ -1,135 +1,158 @@
 ---
-title: DevOps 实战笔记 01：从零购买阿里云 ECS 实验服务器
+title: DevOps 实战笔记 01：阿里云 ECS 购买、登录与 Linux 巡检
 date: 2026-12-31 17:08:00
+updated: 2026-12-31 17:26:00
 tags:
   - DevOps
   - 阿里云
   - ECS
+  - Ubuntu
   - Linux
 categories:
   - 技术文档
 comments: true
-description: 记录使用学生优惠券购买阿里云 ECS、对比带宽计费方式、选择 Ubuntu 和安全组的实际过程，以及踩坑和下一步计划。
+description: 记录阿里云学生优惠购买 ECS、网络和安全组配置、首次登录及 Linux 基础巡检的实际操作。
 ---
 
-之前接触过 Linux、ESXi、Docker 和 Nginx，也部署过 WordPress。这次准备系统学习 DevOps，用一台阿里云服务器做长期的实验环境。目标不是把所有软件安装一遍，而是弄懂服务如何部署、自动化发布、监控、排障和恢复。
+## 一、购买 ECS
 
-今天先完成购买服务器。选型、配置和下单由 AI 助手协助操作，我确认购买方案。后续实验中的命令、错误信息、排查过程和验证结果也会记录下来。没有实际完成的内容不会提前写成已完成。
+通过 [阿里云 ECS 控制台](https://ecs-buy.aliyun.com/ecs#/custom/prepay/cn-hangzhou) 自定义购买，使用 300 元学生优惠券。配置由 AI 助手协助选择和下单，后续巡检命令为本人实际执行。
+
+| 配置 | 选择 |
+|---|---|
+| 实例规格 | 经济型 e（ecs.e-c1m1.large） |
+| CPU / 内存 | 2 vCPU / 2 GiB |
+| 地域 | 华东 1（杭州） |
+| 系统 | Ubuntu 24.04 LTS 64 位公共镜像 |
+| 系统盘 | 40 GiB ESSD Entry |
+| 网络 | VPC、默认交换机、独立安全组 |
+| 公网带宽 | 5 Mbps 峰值，按流量计费 |
+| 时长 | 1 年，不开启自动续费 |
+| 登录凭证 | 创建后设置 |
 
 <!-- more -->
 
-## 一、选择服务器
+### 1. 价格比较
 
-在 [阿里云 ECS 购买页面](https://ecs-buy.aliyun.com/ecs#/custom/prepay/cn-hangzhou) 选择自定义购买。
+| 一年期方案 | 实付 |
+|---|---:|
+| 1 Mbps 固定带宽（含学生券抵扣） | 219.59 元 |
+| 3 Mbps 固定带宽（99 计划，不叠券） | 99 元 |
+| 5 Mbps 峰值，按使用流量 | 0 元 |
 
-ECS 与轻量应用服务器都可以用来部署服务，但本次选择 ECS，是为了接触企业常见的 VPC、交换机、安全组等云资源配置。
+最终选择按流量计费：
 
-最初考虑 2 核 4 GB 内存的配置。如果要同时运行多个容器、Kubernetes 和监控组件，4 GB 比 2 GB 更合适。但我目前主要练习 Linux、脚本、Docker 和 CI/CD，且有 300 元学生优惠券，因此先选择价格较低的 2 核 2 GB，Kubernetes 后续根据资源情况在本机虚拟机或单独实验环境中练习。
+`709.73 - 424.74（活动折扣）- 284.99（学生券）= 0 元`
 
-## 二、实际购买配置
+2026 年 12 月 31 日确认支付成功。
 
-| 配置项 | 最终选择 |
-| --- | --- |
-| 产品 | 云服务器 ECS，经济型 e 实例 |
-| 实例规格 | ecs.e-c1m1.large |
-| CPU / 内存 | 2 vCPU / 2 GiB |
-| 地域 | 华东 1（杭州） |
-| 付费类型 | 包年包月，1 年 |
-| 操作系统 | Ubuntu 24.04 LTS 64 位公共镜像 |
-| 系统盘 | ESSD Entry，40 GiB |
-| 网络 | VPC 专有网络、默认交换机 |
-| 公网 | 分配 IPv4，5 Mbps 峰值，按使用流量计费 |
-| 自动续费 | 不开启 |
-| 登录凭证 | 创建后设置 |
+**注意：** 公网出流量另按 0.8 元/GB 计费，5 Mbps 是带宽上限，不是流量额度。未开通 CDT。取消默认文件备份服务，不额外购买数据盘或自动快照。
 
-### 1. 选择镜像和存储
+### 2. 安全组配置
 
-镜像选择 Ubuntu 24.04 64 位公共镜像，不选预装宝塔、Docker 或其他应用的市场镜像。保留免费安全加固，后续自行安装 Docker 等工具，便于理解配置过程。
+新建独立安全组：
 
-系统盘选择默认的 40 GiB ESSD Entry，本次不增加数据盘，也未选择自动快照策略。文件备份服务原本默认勾选，为了避免实验中出现非预期的按量收费，暂时取消。后续会单独练习数据持久化和备份恢复。
+- 保留 Workbench 连接规则、IPv4 Ping。
+- 不向全网开放 SSH（22）和 RDP（3389）。
+- 暂不开放 HTTP（80）和 HTTPS（443），需要时再设置。
 
-### 2. 配置网络和安全组
+公网 IP 只是访问地址，安全组决定哪些来源和端口允许通行。后续使用 Xshell 时再配置 SSH 密钥及可信 IP。
 
-保留默认 VPC 和交换机，为实验实例新建独立安全组。
+## 二、首次登录
 
-- 保留 Workbench 远程连接所需规则。
-- 取消从全网访问 SSH（22 端口）和 RDP（3389 端口）的规则。
-- 暂不开放 HTTP（80）和 HTTPS（443），部署 Web 服务时再按需设置。
-- 保留 IPv4 ping，便于初期网络连通性检查。
+在 ECS 控制台选择杭州地域，找到实例并进入远程连接。
 
-这里要注意公网 IP 与安全组是两个概念：服务器有公网 IP，并不意味着应该对所有来源开放所有端口。由于目前还未设置服务器登录凭证，先选择创建后设置，避免在公开笔记中出现任何密码或密钥。
+**遇到的问题：** 一开始打开了 Workbench 智能运维助手（Intelligent O&M Assistant），误将它当成 Linux 终端。
 
-## 三、价格比较与踩坑记录
+**解决方法：** 切换到真正的终端，看到 `root@<hostname>:~#` 后即可输入 Linux 命令。
 
-在实际购买页面中发现，同一台 2 核 2 GB 的 ECS，仅改变带宽计费模式就可能产生完全不同的结算价格。
+另外，页面提供的 Windows 安装命令：
 
-| 一年期方案 | 当时页面显示的实付金额 | 区别 |
-| --- | ---: | --- |
-| 固定带宽 1 Mbps | 219.59 元 | 已使用 300 元学生券，仍需补差价 |
-| 固定带宽 3 Mbps | 99 元 | 触发 99 计划特惠，学生券不可叠加 |
-| 按使用流量 5 Mbps 峰值 | 0 元 | 优惠券抵扣 284.99 元，公网出流量按实际使用后付费 |
+```powershell
+irm https://workbench-cli.oss-cn-hangzhou.aliyuncs.com/install.ps1 | iex
+```
 
-最终选择第三种。实际订单明细如下：
+这是 Workbench CLI 的安装脚本，`irm` 下载、`iex` 执行。网页版 Workbench 不需要安装 CLI，暂时不使用。
 
-| 项目 | 金额 |
-| --- | ---: |
-| 实例与系统盘目录价 | 709.73 元 |
-| 活动折扣 | -424.74 元 |
-| 学生优惠券抵扣 | -284.99 元 |
-| 包年预付实付 | **0 元** |
+## 三、Linux 基础巡检
 
-### 问题 1：只看服务器标价，容易忽略计费方式
-
-一开始只关注 2 核 2 GB 是否便宜，没有把固定带宽、流量计费、学生券及活动折扣放在一起比较。实际试算后确认，3 Mbps 固定带宽的特价方案不支持学生券，而按流量方案可以抵扣到 0 元。
-
-解决办法：以购买页面的配置概要和价格明细为准，先确定费用构成，再下单。
-
-### 问题 2：0 元包年并不代表所有费用都免费
-
-本次的实例和系统盘预付金额为 0 元，公网出流量却属于其他后付费项，页面显示 0.8 元/GB。5 Mbps 是带宽峰值，并非免费的流量额度。本次没有升级至 CDT 计费。
-
-例如若产生 5 GB 计费出流量，仅这一项的参考费用为 4 元。后续需要观察实际账单，不长期开放无关服务，也不随意创建收费资源。
-
-### 问题 3：直接用 Xshell 不一定能连上
-
-新安全组没有对全网开放 SSH，所以不能把公网 IP 填入 Xshell 后就默认认为能登录。
-
-计划先通过阿里云 Workbench 完成首次登录，之后再配置 SSH 密钥和可信来源 IP，使用 Xshell 进行连接。当前尚未进行实际连接测试，不能把这一步当成已经发生的连接故障。
-
-## 四、下单结果
-
-2026 年 12 月 31 日，购买订单已提交，阿里云收银台确认支付成功。预付实付 0 元，页面提示实例正在开通，预计需要 1–5 分钟。
-
-本次没有使用自动续费。后续到期前需要备份项目文件，并确认是否继续使用及续费价格。
-
-## 五、下一步：第一次 Linux 巡检（待执行）
-
-在 ECS 控制台选择华东 1（杭州），等待实例状态为运行中，进入远程连接，优先尝试 Workbench 免密登录。如需要设置登录凭证，则在实例的管理界面完成。
-
-首次进入终端后，将依次执行以下命令：
+### 1. 登录用户与系统版本
 
 ```bash
 whoami
 cat /etc/os-release
+```
+
+实际输出（主要字段）：
+
+```text
+root
+PRETTY_NAME="Ubuntu 24.04.5 LTS"
+VERSION_ID="24.04"
+VERSION_CODENAME=noble
+```
+
+当前为 root 超级管理员；系统版本与购买配置一致。后续可创建普通用户并配置 sudo。
+
+### 2. CPU
+
+```bash
 nproc
+```
+
+```text
+2
+```
+
+实际可用逻辑处理器数为 2，与实例规格一致。
+
+### 3. 内存与 Swap
+
+```bash
 free -h
+```
+
+```text
+               total        used        free      shared  buff/cache   available
+Mem:           1.7Gi       387Mi       974Mi       2.5Mi       531Mi       1.3Gi
+Swap:          4.0Gi          0B       4.0Gi
+```
+
+- `available`：估算新程序可使用的内存，通常比 `free` 更有参考价值。
+- 系统可见内存 1.7 GiB，与标称 2 GiB 存在预留等差异。
+- 已有 4 GiB Swap，未使用，无需重复配置。Swap 不等于物理内存。
+
+### 4. 磁盘
+
+```bash
 df -h
 ```
 
-| 命令 | 使用场景 |
-| --- | --- |
-| whoami | 确认当前登录用户 |
-| cat /etc/os-release | 确认 Linux 发行版及版本 |
-| nproc | 查看系统可见的 CPU 逻辑核心数 |
-| free -h | 查看内存与 Swap 的使用情况 |
-| df -h | 查看文件系统空间使用情况 |
+实际输出（根文件系统）：
 
-这些命令目前只是下一步的巡检计划，具体输出和操作中遇到的错误会在后续笔记中补充，不提前编造结果。
+```text
+Filesystem      Size  Used Avail Use% Mounted on
+/dev/vda3        40G  6.3G   31G  17% /
+```
+
+根文件系统容量 40G，已用 6.3G，可用 31G，使用率 17%。其他 `tmpfs` 属于内存文件系统，不是额外的磁盘。
+
+## 四、实验结果
+
+| 检查项 | 实测 |
+|---|---|
+| 远程登录 | 成功，root 用户 |
+| 系统 | Ubuntu 24.04.5 LTS |
+| CPU | 2 vCPU |
+| 内存 | 可用 1.3 GiB |
+| Swap | 4 GiB，未使用 |
+| 磁盘 | 40G，使用率 17% |
+
+基础巡检完成。下一步检查系统负载、失败服务、进程和端口。
 
 ## 参考资料
 
-- [阿里云 ECS 与轻量应用服务器对比](https://help.aliyun.com/zh/simple-application-server/product-overview/comparison-between-simple-application-server-and-ecs)
-- [云工开物学生权益](https://university.aliyun.com/buycenter/)
-- [阿里云 99 计划](https://www.aliyun.com/activity/ecs/99program)
-- [使用安全组管理 ECS 实例网络访问控制](https://www.alibabacloud.com/help/zh/ecs/user-guide/start-using-security-groups)
-- [使用 Workbench 登录 Linux 实例](https://help.aliyun.com/zh/ecs/user-guide/connect-to-a-linux-instance-by-using-a-password-or-key)
+- [阿里云学生权益](https://university.aliyun.com/buycenter/)
+- [安全组配置](https://www.alibabacloud.com/help/zh/ecs/user-guide/start-using-security-groups)
+- [Workbench 远程连接](https://help.aliyun.com/zh/ecs/user-guide/connect-to-a-linux-instance-by-using-a-password-or-key)
+- [Workbench CLI 安装说明](https://help.aliyun.com/zh/ecs/user-guide/install-and-configure-workbench-cli-credentials)
