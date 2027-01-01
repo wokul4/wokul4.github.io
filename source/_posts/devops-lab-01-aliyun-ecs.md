@@ -1,7 +1,7 @@
 ---
 title: DevOps 实战笔记 01：阿里云 ECS 购买、登录与 Linux 巡检
 date: 2026-12-31 17:08:00
-updated: 2027-01-01 23:12:00
+updated: 2027-01-02 00:12:00
 tags:
   - DevOps
   - 阿里云
@@ -319,13 +319,67 @@ cat app.log.bak
 
 实际验证：原文件有三行，备份仍只有前两行，说明复制出的备份独立保存，后续修改原文件不会影响它。
 
-恢复命令已独立写出（尚未执行验证）：
+恢复命令自行写出正确，随后进行实际回滚测试。
+
+### 11. 回滚文件与版本备份（2027-01-02）
+
+先用 `wc -l` 检查回滚前的状态，然后恢复：
 
 ```bash
+wc -l app.log app.log.bak
 cp -i app.log.bak app.log
+wc -l app.log app.log.bak
 ```
 
-`-i` 在覆盖前询问；下一步确认恢复并用 `cat`、`wc -l` 核对内容和行数，再练习移动、重命名。
+实测：
+
+```text
+3 app.log
+2 app.log.bak
+5 total
+
+cp: overwrite 'app.log'? y
+
+2 app.log
+2 app.log.bak
+4 total
+```
+
+回滚前原文件三行，输入 `y` 确认覆盖后两份文件均为两行，行数验证通过。进一步可用 `diff -s` 验证内容完全一致，本次未见该命令的实际输出。
+
+将备份按版本重命名并继续复制：
+
+```bash
+mv -i app.log.bak app.log.v1.bak
+cp -i app.log app.log.v2.bak
+mv -i error.log error_old.log
+ls -lah
+```
+
+原备份名消失，v1、v2 备份与原文件均为 49 字节。`cp` 保留源文件，`mv` 则移动或重命名；在同一文件系统重命名时通常保留内容修改时间。练习查看全部文件时，最初遗漏了 `-a`，改用 `ls -lah` 后成功显示 `.` 和 `..`。
+
+在 logs 目录内建立同级备份目录，移动两个版本：
+
+```bash
+mkdir -p ../backup
+mv -i app.log.v1.bak app.log.v2.bak ../backup/
+ls -lh . ../backup/
+```
+
+实测目录结构：
+
+```text
+devops-lab/
+├── logs/
+│   ├── access.log       0 B
+│   ├── app.log         49 B
+│   └── error_old.log    0 B
+└── backup/
+    ├── app.log.v1.bak  49 B
+    └── app.log.v2.bak  49 B
+```
+
+`../backup` 指向上一级目录下的 backup，`./backup` 则指当前目录内的 backup。移动文件不改变当前工作目录。下一步独立练习跨目录查看及复制恢复文件。
 
 ## 四、实验结果
 
@@ -339,7 +393,7 @@ cp -i app.log.bak app.log
 | 磁盘 | 40G，初次使用率 17%，复查 18% |
 | 失败单元 | 0 |
 
-已完成资源、失败单元、进程与实时负载检查，并完成一次磁盘占用排查。实验目录及模拟日志已建立，验证备份文件独立性；下一步实际恢复并核验，再练习文件移动、权限、服务管理及监听端口。
+已完成资源、失败单元、进程与实时负载检查，并完成一次磁盘占用排查。实验目录及模拟日志已建立，验证备份独立性、回滚行数及版本备份分类；下一步独立练习跨目录复制，再学习安全删除、权限、服务管理及监听端口。
 
 ## 参考资料
 
