@@ -1,0 +1,1154 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=2">
+<meta name="theme-color" content="#222">
+<meta name="generator" content="Hexo 7.3.0">
+  <link rel="apple-touch-icon" sizes="180x180" href="/images/apple-touch-icon-next.png">
+  <link rel="icon" type="image/png" sizes="32x32" href="/images/favicon-32x32-next.png">
+  <link rel="icon" type="image/png" sizes="16x16" href="/images/favicon-16x16-next.png">
+  <link rel="mask-icon" href="/images/logo.svg" color="#222">
+
+<link rel="stylesheet" href="/css/main.css">
+
+
+<link rel="stylesheet" href="/lib/font-awesome/css/all.min.css">
+
+<script id="hexo-configurations">
+    var NexT = window.NexT || {};
+    var CONFIG = {"hostname":"wokul4.github.io","root":"/","scheme":"Muse","version":"7.8.0","exturl":false,"sidebar":{"position":"left","display":"post","padding":18,"offset":12,"onmobile":false},"copycode":{"enable":true,"show_result":true,"style":"flat"},"back2top":{"enable":true,"sidebar":false,"scrollpercent":false},"bookmark":{"enable":false,"color":"#222","save":"auto"},"fancybox":false,"mediumzoom":true,"lazyload":true,"pangu":false,"comments":{"style":"tabs","active":null,"storage":true,"lazyload":false,"nav":null},"algolia":{"hits":{"per_page":10},"labels":{"input_placeholder":"Search for Posts","hits_empty":"We didn't find any results for the search: ${query}","hits_stats":"${hits} results found in ${time} ms"}},"localsearch":{"enable":true,"trigger":"auto","top_n_per_article":1,"unescape":false,"preload":true},"motion":{"enable":true,"async":false,"transition":{"post_block":"fadeIn","post_header":"slideDownIn","post_body":"slideDownIn","coll_header":"slideLeftIn","sidebar":"slideUpIn"}},"path":"search.xml"};
+  </script>
+
+  <meta name="description" content="基于电商订单数据泄露案例，整理保密通信、身份认证、完整性校验和数字签名四类密码学安全方案。">
+<meta property="og:type" content="article">
+<meta property="og:title" content="电商数据泄露场景下的密码学安全方案设计">
+<meta property="og:url" content="https://wokul4.github.io/2026/05/05/%E7%94%B5%E5%95%86%E6%95%B0%E6%8D%AE%E6%B3%84%E9%9C%B2%E5%9C%BA%E6%99%AF%E4%B8%8B%E7%9A%84%E5%AF%86%E7%A0%81%E5%AD%A6%E5%AE%89%E5%85%A8%E6%96%B9%E6%A1%88%E8%AE%BE%E8%AE%A1/index.html">
+<meta property="og:site_name" content="wokul的小站">
+<meta property="og:description" content="基于电商订单数据泄露案例，整理保密通信、身份认证、完整性校验和数字签名四类密码学安全方案。">
+<meta property="og:locale" content="zh_CN">
+<meta property="og:image" content="https://wokul4.github.io/images/crypto-security-scheme/case-data-leak.png">
+<meta property="og:image" content="https://wokul4.github.io/images/crypto-security-scheme/network-topology.png">
+<meta property="og:image" content="https://wokul4.github.io/images/crypto-security-scheme/confidentiality-design.png">
+<meta property="og:image" content="https://wokul4.github.io/images/crypto-security-scheme/authentication-design.png">
+<meta property="og:image" content="https://wokul4.github.io/images/crypto-security-scheme/digital-signature-design.png">
+<meta property="article:published_time" content="2026-05-05T12:00:00.000Z">
+<meta property="article:modified_time" content="2027-01-01T17:08:00.017Z">
+<meta property="article:author" content="wokul">
+<meta property="article:tag" content="现代密码学">
+<meta property="article:tag" content="数据安全">
+<meta property="article:tag" content="身份认证">
+<meta property="article:tag" content="数字签名">
+<meta property="article:tag" content="完整性校验">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:image" content="https://wokul4.github.io/images/crypto-security-scheme/case-data-leak.png">
+
+<link rel="canonical" href="https://wokul4.github.io/2026/05/05/%E7%94%B5%E5%95%86%E6%95%B0%E6%8D%AE%E6%B3%84%E9%9C%B2%E5%9C%BA%E6%99%AF%E4%B8%8B%E7%9A%84%E5%AF%86%E7%A0%81%E5%AD%A6%E5%AE%89%E5%85%A8%E6%96%B9%E6%A1%88%E8%AE%BE%E8%AE%A1/">
+
+
+<script id="page-configurations">
+  // https://hexo.io/docs/variables.html
+  CONFIG.page = {
+    sidebar: "",
+    isHome : false,
+    isPost : true,
+    lang   : 'zh-CN'
+  };
+</script>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/aplayer/dist/APlayer.min.css">
+<link rel="manifest" href="/manifest.json">
+<meta name="theme-color" content="#222222">
+
+  <title>电商数据泄露场景下的密码学安全方案设计 | wokul的小站</title>
+  
+
+
+
+
+
+
+  <noscript>
+  <style>
+  .use-motion .brand,
+  .use-motion .menu-item,
+  .sidebar-inner,
+  .use-motion .post-block,
+  .use-motion .pagination,
+  .use-motion .comments,
+  .use-motion .post-header,
+  .use-motion .post-body,
+  .use-motion .collection-header { opacity: initial; }
+
+  .use-motion .site-title,
+  .use-motion .site-subtitle {
+    opacity: initial;
+    top: initial;
+  }
+
+  .use-motion .logo-line-before i { left: initial; }
+  .use-motion .logo-line-after i { right: initial; }
+  </style>
+</noscript>
+
+<link rel="alternate" href="/atom.xml" title="wokul的小站" type="application/atom+xml">
+</head>
+
+<body itemscope itemtype="http://schema.org/WebPage">
+  <div class="container use-motion">
+    <div class="headband"></div>
+
+    <header class="header" itemscope itemtype="http://schema.org/WPHeader">
+      <div class="header-inner"><div class="site-brand-container">
+  <div class="site-nav-toggle">
+    <div class="toggle" aria-label="切换导航栏">
+      <span class="toggle-line toggle-line-first"></span>
+      <span class="toggle-line toggle-line-middle"></span>
+      <span class="toggle-line toggle-line-last"></span>
+    </div>
+  </div>
+
+  <div class="site-meta">
+
+    <a href="/" class="brand" rel="start">
+      <span class="logo-line-before"><i></i></span>
+      <h1 class="site-title">wokul的小站</h1>
+      <span class="logo-line-after"><i></i></span>
+    </a>
+      <p class="site-subtitle" itemprop="description">记录与分享</p>
+  </div>
+
+  <div class="site-nav-right">
+    <div class="toggle popup-trigger">
+        <i class="fa fa-search fa-fw fa-lg"></i>
+    </div>
+  </div>
+</div>
+
+
+
+
+<nav class="site-nav">
+  <ul id="menu" class="main-menu menu">
+        <li class="menu-item menu-item-home">
+
+    <a href="/" rel="section"><i class="fa fa-home fa-fw"></i>首页</a>
+
+  </li>
+        <li class="menu-item menu-item-tags">
+
+    <a href="/tags/" rel="section"><i class="fa fa-tags fa-fw"></i>标签</a>
+
+  </li>
+        <li class="menu-item menu-item-categories">
+
+    <a href="/categories/" rel="section"><i class="fa fa-th fa-fw"></i>分类</a>
+
+  </li>
+        <li class="menu-item menu-item-archives">
+
+    <a href="/archives/" rel="section"><i class="fa fa-archive fa-fw"></i>归档</a>
+
+  </li>
+        <li class="menu-item menu-item-about">
+
+    <a href="/about/" rel="section"><i class="fa fa-user fa-fw"></i>关于</a>
+
+  </li>
+        <li class="menu-item menu-item-links">
+
+    <a href="/links/" rel="section"><i class="fa fa-link fa-fw"></i>links</a>
+
+  </li>
+        <li class="menu-item menu-item-photos">
+
+    <a href="/photos/" rel="section"><i class="fa fa-camera fa-fw"></i>photos</a>
+
+  </li>
+        <li class="menu-item menu-item-rss">
+
+    <a href="/atom.xml" rel="section"><i class="fa fa-rss fa-fw"></i>rss</a>
+
+  </li>
+        <li class="menu-item menu-item-sitemap">
+
+    <a href="/sitemap/" rel="section"><i class="fa fa-sitemap fa-fw"></i>站点地图</a>
+
+  </li>
+        <li class="menu-item menu-item-writing">
+
+    <a href="/write-guide/" rel="section"><i class="fa fa-pen fa-fw"></i>writing</a>
+
+  </li>
+      <li class="menu-item menu-item-search">
+        <a role="button" class="popup-trigger"><i class="fa fa-search fa-fw"></i>搜索
+        </a>
+      </li>
+  </ul>
+</nav>
+
+
+
+  <div class="search-pop-overlay">
+    <div class="popup search-popup">
+        <div class="search-header">
+  <span class="search-icon">
+    <i class="fa fa-search"></i>
+  </span>
+  <div class="search-input-container">
+    <input autocomplete="off" autocapitalize="off"
+           placeholder="搜索..." spellcheck="false"
+           type="search" class="search-input">
+  </div>
+  <span class="popup-btn-close">
+    <i class="fa fa-times-circle"></i>
+  </span>
+</div>
+<div id="search-result">
+  <div id="no-result">
+    <i class="fa fa-spinner fa-pulse fa-5x fa-fw"></i>
+  </div>
+</div>
+
+    </div>
+  </div>
+
+</div>
+    </header>
+
+    
+  <div class="back-to-top">
+    <i class="fa fa-arrow-up"></i>
+    <span>0%</span>
+  </div>
+  <div class="reading-progress-bar"></div>
+
+
+    <main class="main">
+      <div class="main-inner">
+        <div class="content-wrap">
+          
+
+          <div class="content post posts-expand">
+            
+
+    
+  
+  
+  <article itemscope itemtype="http://schema.org/Article" class="post-block" lang="zh-CN">
+    <link itemprop="mainEntityOfPage" href="https://wokul4.github.io/2026/05/05/%E7%94%B5%E5%95%86%E6%95%B0%E6%8D%AE%E6%B3%84%E9%9C%B2%E5%9C%BA%E6%99%AF%E4%B8%8B%E7%9A%84%E5%AF%86%E7%A0%81%E5%AD%A6%E5%AE%89%E5%85%A8%E6%96%B9%E6%A1%88%E8%AE%BE%E8%AE%A1/">
+
+    <span hidden itemprop="author" itemscope itemtype="http://schema.org/Person">
+      <meta itemprop="image" content="/images/avatar.gif">
+      <meta itemprop="name" content="wokul">
+      <meta itemprop="description" content="wokul 的个人博客，记录技术与生活">
+    </span>
+
+    <span hidden itemprop="publisher" itemscope itemtype="http://schema.org/Organization">
+      <meta itemprop="name" content="wokul的小站">
+    </span>
+      <header class="post-header">
+        <h1 class="post-title" itemprop="name headline">
+          电商数据泄露场景下的密码学安全方案设计
+        </h1>
+
+        <div class="post-meta">
+            <span class="post-meta-item">
+              <span class="post-meta-item-icon">
+                <i class="far fa-calendar"></i>
+              </span>
+              <span class="post-meta-item-text">发表于</span>
+
+              <time title="创建时间：2026-05-05 20:00:00" itemprop="dateCreated datePublished" datetime="2026-05-05T20:00:00+08:00">2026-05-05</time>
+            </span>
+              <span class="post-meta-item">
+                <span class="post-meta-item-icon">
+                  <i class="far fa-calendar-check"></i>
+                </span>
+                <span class="post-meta-item-text">更新于</span>
+                <time title="修改时间：2027-01-02 01:08:00" itemprop="dateModified" datetime="2027-01-02T01:08:00+08:00">2027-01-02</time>
+              </span>
+            <span class="post-meta-item">
+              <span class="post-meta-item-icon">
+                <i class="far fa-folder"></i>
+              </span>
+              <span class="post-meta-item-text">分类于</span>
+                <span itemprop="about" itemscope itemtype="http://schema.org/Thing">
+                  <a href="/categories/%E6%8A%80%E6%9C%AF%E6%96%87%E6%A1%A3/" itemprop="url" rel="index"><span itemprop="name">技术文档</span></a>
+                </span>
+            </span>
+
+          
+            <span class="post-meta-item" title="阅读次数" id="busuanzi_container_page_pv" style="display: none;">
+              <span class="post-meta-item-icon">
+                <i class="fa fa-eye"></i>
+              </span>
+              <span class="post-meta-item-text">阅读次数：</span>
+              <span id="busuanzi_value_page_pv"></span>
+            </span>
+            <div class="post-description">基于电商订单数据泄露案例，整理保密通信、身份认证、完整性校验和数字签名四类密码学安全方案。</div>
+
+        </div>
+      </header>
+
+    
+    
+    
+    <div class="post-body" style="">
+
+      
+        <div class="showcase-post-layout diary-showcase-layout">
+
+<section class="showcase-card diary-card" style="background: linear-gradient(rgba(255,255,255,.9), rgba(255,255,255,.9)), url('/images/backgrounds/正负战争喜多境子.png') no-repeat center center; background-size: cover;">
+
+<p class="showcase-quote">"数据安全的核心，不只是防止数据被看见，也要防止身份被伪造、内容被篡改、行为被否认。"</p>
+
+<p>本文基于电商订单数据泄露案例，整理一套面向电商平台的密码学安全方案。方案重点围绕四个目标展开：数据保密性、身份认证、数据完整性和不可抵赖性。</p>
+</section>
+
+</div>
+
+<span id="more"></span>
+
+<h2 id="一、案例背景"><a href="#一、案例背景" class="headerlink" title="一、案例背景"></a>一、案例背景</h2><p>随着电子商务业务规模持续扩大，订单数据、用户身份信息、手机号、地址、商品信息和交易记录逐渐成为高价值敏感数据。案例材料中描述，某些电商平台订单数据曾被公开出售，涉及订单号、商品名称、手机号、地址等隐私字段。这类事件说明，电商系统一旦在传输、存储、认证和审计环节缺少有效保护，就可能引发大规模隐私泄露、诈骗风险和责任追溯困难。</p>
+<p><img data-src="/images/crypto-security-scheme/case-data-leak.png" alt="数据泄露案例截图"></p>
+<p>本文不讨论数据泄露事件本身的真实性验证，也不涉及攻击复现，而是从密码学角度抽象出安全问题，并设计对应的安全保护方案。</p>
+<hr>
+<h2 id="二、系统结构与保护对象"><a href="#二、系统结构与保护对象" class="headerlink" title="二、系统结构与保护对象"></a>二、系统结构与保护对象</h2><p>电商系统可以抽象为由用户终端、交换设备、防火墙、认证服务器、应用服务器和核心交换设备组成的业务网络。用户终端通过网络访问应用服务器，认证服务器负责身份校验，应用服务器处理订单、支付、查询等业务请求。</p>
+<p><img data-src="/images/crypto-security-scheme/network-topology.png" alt="系统网络拓扑结构"></p>
+<p>在该结构中，需要重点保护的数据和过程包括：</p>
+<table>
+<thead>
+<tr>
+<th>保护对象</th>
+<th>示例内容</th>
+<th>主要风险</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>用户身份信息</td>
+<td>姓名、手机号、地址</td>
+<td>被窃取后用于诈骗或撞库</td>
+</tr>
+<tr>
+<td>订单数据</td>
+<td>订单号、商品名称、订单链接</td>
+<td>被批量出售或非法查询</td>
+</tr>
+<tr>
+<td>登录过程</td>
+<td>账号、口令、验证码、令牌</td>
+<td>被伪造身份或中间人劫持</td>
+</tr>
+<tr>
+<td>交易请求</td>
+<td>下单、支付、修改地址</td>
+<td>请求被篡改或重放</td>
+</tr>
+<tr>
+<td>审计记录</td>
+<td>操作日志、签名记录</td>
+<td>责任难以追溯</td>
+</tr>
+</tbody></table>
+<hr>
+<h2 id="三、安全问题分析"><a href="#三、安全问题分析" class="headerlink" title="三、安全问题分析"></a>三、安全问题分析</h2><h3 id="1-通信过程缺乏保密性"><a href="#1-通信过程缺乏保密性" class="headerlink" title="1. 通信过程缺乏保密性"></a>1. 通信过程缺乏保密性</h3><p>如果平台与用户之间的数据传输采用明文或弱加密方式，攻击者可以通过中间人攻击截获敏感信息，导致姓名、手机号、地址和订单数据泄露。这违反了信息安全中的保密性原则。</p>
+<h3 id="2-身份认证机制薄弱"><a href="#2-身份认证机制薄弱" class="headerlink" title="2. 身份认证机制薄弱"></a>2. 身份认证机制薄弱</h3><p>如果系统只依赖简单口令或缺少可靠认证流程，攻击者可能伪造合法用户身份访问系统，进而查询、修改或下载敏感数据。这会破坏认证的真实性。</p>
+<h3 id="3-数据完整性缺乏保障"><a href="#3-数据完整性缺乏保障" class="headerlink" title="3. 数据完整性缺乏保障"></a>3. 数据完整性缺乏保障</h3><p>数据在传输或存储过程中，如果没有消息摘要、消息认证码或签名机制，攻击者篡改内容后系统可能无法发现。例如订单金额、收货地址、商品信息被修改后，若缺少校验机制，平台难以及时识别异常。</p>
+<h3 id="4-缺少不可抵赖机制"><a href="#4-缺少不可抵赖机制" class="headerlink" title="4. 缺少不可抵赖机制"></a>4. 缺少不可抵赖机制</h3><p>如果关键交易和操作没有数字签名或可信审计记录，交易双方事后可能否认某次请求、确认或变更行为，导致责任难以追踪。</p>
+<hr>
+<h2 id="四、安全目标"><a href="#四、安全目标" class="headerlink" title="四、安全目标"></a>四、安全目标</h2><p>针对上述问题，系统应满足以下安全目标：</p>
+<table>
+<thead>
+<tr>
+<th>安全目标</th>
+<th>说明</th>
+<th>对应技术</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>保密性</td>
+<td>防止敏感数据被非法读取</td>
+<td>对称加密、公钥加密、TLS</td>
+</tr>
+<tr>
+<td>身份认证</td>
+<td>确认通信双方真实身份</td>
+<td>挑战响应、数字证书、多因素认证</td>
+</tr>
+<tr>
+<td>完整性</td>
+<td>确认数据未被篡改</td>
+<td>Hash、HMAC、数字签名</td>
+</tr>
+<tr>
+<td>不可抵赖性</td>
+<td>防止发送方否认已执行操作</td>
+<td>数字签名、时间戳、审计日志</td>
+</tr>
+</tbody></table>
+<hr>
+<h2 id="五、保密通信方案设计"><a href="#五、保密通信方案设计" class="headerlink" title="五、保密通信方案设计"></a>五、保密通信方案设计</h2><h3 id="1-设计思路"><a href="#1-设计思路" class="headerlink" title="1. 设计思路"></a>1. 设计思路</h3><p>保密通信适合采用”混合加密”方式：</p>
+<ul>
+<li>使用对称加密算法加密业务数据；</li>
+<li>使用接收方公钥加密会话密钥；</li>
+<li>接收方用私钥恢复会话密钥，再解密业务数据。</li>
+</ul>
+<p>这种方式兼顾效率和安全性。对称加密适合处理大规模订单数据，公钥加密适合保护会话密钥。</p>
+<p><img data-src="/images/crypto-security-scheme/confidentiality-design.png" alt="保密性方案原理图"></p>
+<h3 id="2-加密流程"><a href="#2-加密流程" class="headerlink" title="2. 加密流程"></a>2. 加密流程</h3><p>设：</p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br></pre></td><td class="code"><pre><span class="line">M：待传输的敏感消息</span><br><span class="line">Ks：临时会话密钥</span><br><span class="line">KU_B：接收方 B 的公钥</span><br><span class="line">KR_B：接收方 B 的私钥</span><br><span class="line">E_K(x)：使用密钥 K 加密 x</span><br><span class="line">D_K(x)：使用密钥 K 解密 x</span><br></pre></td></tr></table></figure>
+
+<p>发送方执行：</p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><span class="line">C  = E_Ks(M)</span><br><span class="line">Ck = E_KU_B(Ks)</span><br></pre></td></tr></table></figure>
+
+<p>发送内容：</p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">&lt;Ck, C&gt;</span><br></pre></td></tr></table></figure>
+
+<p>接收方执行：</p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><span class="line">Ks = D_KR_B(Ck)</span><br><span class="line">M  = D_Ks(C)</span><br></pre></td></tr></table></figure>
+
+<h3 id="3-安全效果"><a href="#3-安全效果" class="headerlink" title="3. 安全效果"></a>3. 安全效果</h3><p>攻击者即使截获：</p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">&lt;E_KU_B(Ks), E_Ks(M)&gt;</span><br></pre></td></tr></table></figure>
+
+<p>也无法在没有私钥 <code>KR_B</code> 的情况下恢复会话密钥 <code>Ks</code>，因此无法解密消息 <code>M</code>。会话密钥应每次通信动态生成，并配合随机数、时间戳或 TLS 会话机制降低重放攻击风险。</p>
+<hr>
+<h2 id="六、身份认证方案设计"><a href="#六、身份认证方案设计" class="headerlink" title="六、身份认证方案设计"></a>六、身份认证方案设计</h2><h3 id="1-设计思路-1"><a href="#1-设计思路-1" class="headerlink" title="1. 设计思路"></a>1. 设计思路</h3><p>身份认证可以采用基于随机挑战的签名验证机制。平台向用户发送随机数 <code>Nonce</code>，用户使用私钥对该随机数签名，平台使用用户公钥验证签名，从而确认用户确实持有对应私钥。</p>
+<p><img data-src="/images/crypto-security-scheme/authentication-design.png" alt="认证方案原理图"></p>
+<h3 id="2-认证流程"><a href="#2-认证流程" class="headerlink" title="2. 认证流程"></a>2. 认证流程</h3><p>设：</p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br></pre></td><td class="code"><pre><span class="line">N：平台生成的随机挑战 Nonce</span><br><span class="line">KR_A：用户 A 的私钥</span><br><span class="line">KU_A：用户 A 的公钥</span><br><span class="line">S：用户生成的签名</span><br></pre></td></tr></table></figure>
+
+<p>认证流程如下：</p>
+<ol>
+<li>平台生成随机数 <code>N</code>；</li>
+<li>平台将 <code>N</code> 发送给用户；</li>
+<li>用户使用私钥 <code>KR_A</code> 对 <code>N</code> 进行签名：</li>
+</ol>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">S = Sign_KR_A(N)</span><br></pre></td></tr></table></figure>
+
+<ol start="4">
+<li>用户将签名 <code>S</code> 返回平台；</li>
+<li>平台使用用户公钥 <code>KU_A</code> 验证签名；</li>
+<li>若验证通过，说明用户持有对应私钥，身份可信。</li>
+</ol>
+<h3 id="3-进一步增强"><a href="#3-进一步增强" class="headerlink" title="3. 进一步增强"></a>3. 进一步增强</h3><p>实际系统中，可以叠加多因素认证：</p>
+<ul>
+<li>用户口令；</li>
+<li>短信验证码或 TOTP；</li>
+<li>设备指纹；</li>
+<li>硬件安全密钥；</li>
+<li>登录风险评分。</li>
+</ul>
+<p>这样可以降低单一凭证泄露带来的风险。</p>
+<hr>
+<h2 id="七、数据完整性方案设计"><a href="#七、数据完整性方案设计" class="headerlink" title="七、数据完整性方案设计"></a>七、数据完整性方案设计</h2><h3 id="1-Hash-摘要校验"><a href="#1-Hash-摘要校验" class="headerlink" title="1. Hash 摘要校验"></a>1. Hash 摘要校验</h3><p>发送方对消息 <code>M</code> 计算摘要：</p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">H = Hash(M)</span><br></pre></td></tr></table></figure>
+
+<p>接收方收到消息后重新计算：</p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">H&#x27; = Hash(M)</span><br></pre></td></tr></table></figure>
+
+<p>如果：</p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">H = H&#x27;</span><br></pre></td></tr></table></figure>
+
+<p>则说明消息在传输过程中未发生变化。</p>
+<p>但单纯 Hash 无法防止攻击者同时篡改消息和摘要，因此对于需要认证来源的场景，应使用 HMAC 或数字签名。</p>
+<h3 id="2-HMAC-完整性校验"><a href="#2-HMAC-完整性校验" class="headerlink" title="2. HMAC 完整性校验"></a>2. HMAC 完整性校验</h3><p>发送方和接收方共享密钥 <code>K</code>，发送方计算：</p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">T = HMAC_K(M || timestamp || nonce)</span><br></pre></td></tr></table></figure>
+
+<p>发送：</p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">&lt;M, timestamp, nonce, T&gt;</span><br></pre></td></tr></table></figure>
+
+<p>接收方使用相同密钥重新计算 HMAC，并比较结果是否一致。</p>
+<p>HMAC 能同时提供完整性和来源认证，适合接口调用、订单提交、内部服务通信等场景。</p>
+<h3 id="3-结合时间戳和随机数"><a href="#3-结合时间戳和随机数" class="headerlink" title="3. 结合时间戳和随机数"></a>3. 结合时间戳和随机数</h3><p>为防止重放攻击，完整性校验中应加入：</p>
+<ul>
+<li>时间戳；</li>
+<li>随机数；</li>
+<li>请求序列号；</li>
+<li>会话 ID。</li>
+</ul>
+<p>平台需要拒绝过期时间戳和重复随机数。</p>
+<hr>
+<h2 id="八、数字签名与不可抵赖方案设计"><a href="#八、数字签名与不可抵赖方案设计" class="headerlink" title="八、数字签名与不可抵赖方案设计"></a>八、数字签名与不可抵赖方案设计</h2><h3 id="1-设计思路-2"><a href="#1-设计思路-2" class="headerlink" title="1. 设计思路"></a>1. 设计思路</h3><p>数字签名用于证明消息确实由持有私钥的一方发出，同时保证消息未被篡改。适合用于订单确认、支付请求、合同确认、敏感信息修改等场景。</p>
+<p><img data-src="/images/crypto-security-scheme/digital-signature-design.png" alt="数字签名方案原理图"></p>
+<h3 id="2-签名流程"><a href="#2-签名流程" class="headerlink" title="2. 签名流程"></a>2. 签名流程</h3><p>发送方有消息 <code>M</code>，先计算摘要：</p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">H = Hash(M)</span><br></pre></td></tr></table></figure>
+
+<p>然后使用私钥 <code>SK</code> 对摘要签名：</p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">S = Sign_SK(H)</span><br></pre></td></tr></table></figure>
+
+<p>发送：</p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">&lt;M, S&gt;</span><br></pre></td></tr></table></figure>
+
+<h3 id="3-验签流程"><a href="#3-验签流程" class="headerlink" title="3. 验签流程"></a>3. 验签流程</h3><p>接收方收到 <code>M</code> 和 <code>S</code> 后，重新计算消息摘要：</p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">H&#x27; = Hash(M)</span><br></pre></td></tr></table></figure>
+
+<p>使用发送方公钥 <code>PK</code> 验证签名，得到签名中绑定的摘要 <code>H</code>。</p>
+<p>如果验证成功，并且：</p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">H = H&#x27;</span><br></pre></td></tr></table></figure>
+
+<p>则说明：</p>
+<ul>
+<li>消息未被篡改；</li>
+<li>签名确实由持有私钥的一方生成；</li>
+<li>发送方难以否认该操作。</li>
+</ul>
+<h3 id="4-可选算法"><a href="#4-可选算法" class="headerlink" title="4. 可选算法"></a>4. 可选算法</h3><p>可选签名算法包括：</p>
+<ul>
+<li>RSA-PSS；</li>
+<li>ECDSA；</li>
+<li>EdDSA。</li>
+</ul>
+<p>实际系统应避免使用过时或不安全的签名模式，并配合证书管理和密钥生命周期管理。</p>
+<hr>
+<h2 id="九、综合安全流程"><a href="#九、综合安全流程" class="headerlink" title="九、综合安全流程"></a>九、综合安全流程</h2><p>一个完整的安全通信流程可以设计为：</p>
+<ol>
+<li>用户访问平台，客户端与服务器通过 TLS 建立安全通道；</li>
+<li>平台通过证书向用户证明自身身份；</li>
+<li>用户登录时采用口令 + 动态验证码或私钥挑战响应；</li>
+<li>业务请求携带时间戳、随机数和请求 ID；</li>
+<li>请求体使用会话密钥进行加密；</li>
+<li>请求摘要使用 HMAC 或数字签名进行保护；</li>
+<li>服务端验证身份、完整性和时效性；</li>
+<li>关键操作写入审计日志；</li>
+<li>审计日志使用 Hash 链或签名方式防篡改。</li>
+</ol>
+<hr>
+<h2 id="十、密钥管理建议"><a href="#十、密钥管理建议" class="headerlink" title="十、密钥管理建议"></a>十、密钥管理建议</h2><p>密码学方案能否发挥作用，很大程度取决于密钥管理。</p>
+<p>建议：</p>
+<ul>
+<li>会话密钥 <code>Ks</code> 每次会话动态生成；</li>
+<li>私钥保存在安全环境中，不直接暴露给业务代码；</li>
+<li>服务端密钥使用 KMS 或 HSM 管理；</li>
+<li>定期轮换密钥；</li>
+<li>对密钥访问进行审计；</li>
+<li>生产环境避免硬编码密钥；</li>
+<li>备份数据也应加密保存；</li>
+<li>废弃密钥要及时吊销。</li>
+</ul>
+<hr>
+<h2 id="十一、数据存储安全建议"><a href="#十一、数据存储安全建议" class="headerlink" title="十一、数据存储安全建议"></a>十一、数据存储安全建议</h2><p>除了传输安全，电商平台还应保护存储数据。</p>
+<p>建议：</p>
+<table>
+<thead>
+<tr>
+<th>数据类型</th>
+<th>建议保护方式</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>手机号、地址</td>
+<td>字段级加密或脱敏显示</td>
+</tr>
+<tr>
+<td>口令</td>
+<td>使用强 Hash 算法加盐存储</td>
+</tr>
+<tr>
+<td>订单信息</td>
+<td>数据库透明加密或字段加密</td>
+</tr>
+<tr>
+<td>备份文件</td>
+<td>离线加密存储</td>
+</tr>
+<tr>
+<td>日志数据</td>
+<td>脱敏、签名和访问控制</td>
+</tr>
+</tbody></table>
+<p>对于敏感字段，前台展示时应采用脱敏策略，例如：</p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><span class="line">138****5678</span><br><span class="line">北京市***街道***号</span><br></pre></td></tr></table></figure>
+
+<hr>
+<h2 id="十二、审计与追踪设计"><a href="#十二、审计与追踪设计" class="headerlink" title="十二、审计与追踪设计"></a>十二、审计与追踪设计</h2><p>为了实现责任追溯，系统需要记录关键操作日志。</p>
+<p>关键日志包括：</p>
+<ul>
+<li>登录成功与失败记录；</li>
+<li>订单创建和修改记录；</li>
+<li>地址修改记录；</li>
+<li>数据导出记录；</li>
+<li>管理员操作记录；</li>
+<li>密钥调用记录。</li>
+</ul>
+<p>日志应包含：</p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br></pre></td><td class="code"><pre><span class="line">用户 ID</span><br><span class="line">请求时间</span><br><span class="line">请求 IP</span><br><span class="line">设备信息</span><br><span class="line">操作类型</span><br><span class="line">请求摘要</span><br><span class="line">签名结果</span><br><span class="line">操作结果</span><br></pre></td></tr></table></figure>
+
+<p>重要日志可以使用 Hash 链保护：</p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">LogHash_i = Hash(Log_i || LogHash_&#123;i-1&#125;)</span><br></pre></td></tr></table></figure>
+
+<p>这样可以提高日志被篡改后的可发现性。</p>
+<hr>
+<h2 id="十三、方案对应关系"><a href="#十三、方案对应关系" class="headerlink" title="十三、方案对应关系"></a>十三、方案对应关系</h2><table>
+<thead>
+<tr>
+<th>安全问题</th>
+<th>安全目标</th>
+<th>方案</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>通信被窃听</td>
+<td>保密性</td>
+<td>TLS、AES 会话加密、公钥加密保护会话密钥</td>
+</tr>
+<tr>
+<td>身份被伪造</td>
+<td>身份认证</td>
+<td>随机挑战、签名验证、多因素认证</td>
+</tr>
+<tr>
+<td>数据被篡改</td>
+<td>完整性</td>
+<td>Hash、HMAC、数字签名</td>
+</tr>
+<tr>
+<td>操作被否认</td>
+<td>不可抵赖</td>
+<td>数字签名、时间戳、审计日志</td>
+</tr>
+<tr>
+<td>数据批量泄露</td>
+<td>存储安全</td>
+<td>字段加密、脱敏、访问控制、密钥管理</td>
+</tr>
+</tbody></table>
+<hr>
+<h2 id="十四、实施检查清单"><a href="#十四、实施检查清单" class="headerlink" title="十四、实施检查清单"></a>十四、实施检查清单</h2><p>部署到实际系统前，可以按以下清单检查：</p>
+<ul>
+<li><input disabled="" type="checkbox"> 全站启用 HTTPS；</li>
+<li><input disabled="" type="checkbox"> 证书链有效；</li>
+<li><input disabled="" type="checkbox"> 敏感接口使用鉴权；</li>
+<li><input disabled="" type="checkbox"> 登录启用多因素认证；</li>
+<li><input disabled="" type="checkbox"> 请求包含时间戳和随机数；</li>
+<li><input disabled="" type="checkbox"> 关键请求使用 HMAC 或数字签名；</li>
+<li><input disabled="" type="checkbox"> 用户敏感字段加密或脱敏；</li>
+<li><input disabled="" type="checkbox"> 私钥不硬编码在业务代码中；</li>
+<li><input disabled="" type="checkbox"> 管理员操作有审计记录；</li>
+<li><input disabled="" type="checkbox"> 日志具备防篡改能力；</li>
+<li><input disabled="" type="checkbox"> 数据库和备份文件加密；</li>
+<li><input disabled="" type="checkbox"> 密钥定期轮换。</li>
+</ul>
+<hr>
+<h2 id="十五、总结"><a href="#十五、总结" class="headerlink" title="十五、总结"></a>十五、总结</h2><p>本文围绕电商订单数据泄露场景，整理了一个基于现代密码学的安全方案。方案从保密性、身份认证、完整性和不可抵赖性四个方面展开：</p>
+<ul>
+<li>使用混合加密保护敏感数据传输；</li>
+<li>使用挑战响应和多因素认证增强身份可信度；</li>
+<li>使用 Hash、HMAC 和数字签名保护数据完整性；</li>
+<li>使用数字签名、时间戳和审计日志实现不可抵赖；</li>
+<li>结合密钥管理、字段加密和日志防篡改提升整体安全性。</li>
+</ul>
+<p>在实际系统中，密码算法本身只是基础，真正的安全还依赖密钥管理、权限控制、审计策略、应急响应和持续运维。只有将这些机制结合起来，才能降低大规模数据泄露和责任追踪困难的风险。</p>
+
+    </div>
+
+    
+    
+    <!-- 保留文件备用，Giscus 已移至 body-end.swig -->
+
+        
+
+<div>
+<ul class="post-copyright">
+  <li class="post-copyright-author">
+    <strong>本文作者： </strong>wokul
+  </li>
+  <li class="post-copyright-link">
+    <strong>本文链接：</strong>
+    <a href="https://wokul4.github.io/2026/05/05/%E7%94%B5%E5%95%86%E6%95%B0%E6%8D%AE%E6%B3%84%E9%9C%B2%E5%9C%BA%E6%99%AF%E4%B8%8B%E7%9A%84%E5%AF%86%E7%A0%81%E5%AD%A6%E5%AE%89%E5%85%A8%E6%96%B9%E6%A1%88%E8%AE%BE%E8%AE%A1/" title="电商数据泄露场景下的密码学安全方案设计">https://wokul4.github.io/2026/05/05/电商数据泄露场景下的密码学安全方案设计/</a>
+  </li>
+  <li class="post-copyright-license">
+    <strong>版权声明： </strong>本博客所有文章除特别声明外，均采用 <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/" rel="noopener" target="_blank"><i class="fab fa-fw fa-creative-commons"></i>BY-NC-SA</a> 许可协议。转载请注明出处！
+  </li>
+</ul>
+</div>
+
+        
+
+  <div class="followme">
+    <p>欢迎关注我的其它发布渠道</p>
+
+    <div class="social-list">
+
+        <div class="social-item">
+          <a target="_blank" class="social-link" href="/atom.xml">
+            <span class="icon">
+              <i class="fa fa-rss"></i>
+            </span>
+
+            <span class="label">RSS</span>
+          </a>
+        </div>
+    </div>
+  </div>
+
+
+      <footer class="post-footer">
+          <div class="post-tags">
+              <a href="/tags/%E7%8E%B0%E4%BB%A3%E5%AF%86%E7%A0%81%E5%AD%A6/" rel="tag"># 现代密码学</a>
+              <a href="/tags/%E6%95%B0%E6%8D%AE%E5%AE%89%E5%85%A8/" rel="tag"># 数据安全</a>
+              <a href="/tags/%E8%BA%AB%E4%BB%BD%E8%AE%A4%E8%AF%81/" rel="tag"># 身份认证</a>
+              <a href="/tags/%E6%95%B0%E5%AD%97%E7%AD%BE%E5%90%8D/" rel="tag"># 数字签名</a>
+              <a href="/tags/%E5%AE%8C%E6%95%B4%E6%80%A7%E6%A0%A1%E9%AA%8C/" rel="tag"># 完整性校验</a>
+          </div>
+
+        
+
+
+        
+    <div class="post-nav">
+      <div class="post-nav-item">
+    <a href="/2026/05/04/Ubuntu-22-04-%E5%AE%89%E8%A3%85-Jitsi-Meet/" rel="prev" title="Ubuntu 22.04 安装 Jitsi Meet">
+      <i class="fa fa-chevron-left"></i> Ubuntu 22.04 安装 Jitsi Meet
+    </a></div>
+      <div class="post-nav-item">
+    <a href="/2026/05/06/vmware-win7-download-vmtool/" rel="next" title="VMware 的 Win7 系统如何下载 VMTool">
+      VMware 的 Win7 系统如何下载 VMTool <i class="fa fa-chevron-right"></i>
+    </a></div>
+    </div>
+      </footer>
+    
+  </article>
+  
+  
+  
+
+
+
+          </div>
+          
+
+<script>
+  window.addEventListener('tabs:register', () => {
+    let { activeClass } = CONFIG.comments;
+    if (CONFIG.comments.storage) {
+      activeClass = localStorage.getItem('comments_active') || activeClass;
+    }
+    if (activeClass) {
+      let activeTab = document.querySelector(`a[href="#comment-${activeClass}"]`);
+      if (activeTab) {
+        activeTab.click();
+      }
+    }
+  });
+  if (CONFIG.comments.storage) {
+    window.addEventListener('tabs:click', event => {
+      if (!event.target.matches('.tabs-comment .tab-content .tab-pane')) return;
+      let commentClass = event.target.classList[1];
+      localStorage.setItem('comments_active', commentClass);
+    });
+  }
+</script>
+
+        </div>
+          
+  
+  <div class="toggle sidebar-toggle">
+    <span class="toggle-line toggle-line-first"></span>
+    <span class="toggle-line toggle-line-middle"></span>
+    <span class="toggle-line toggle-line-last"></span>
+  </div>
+
+  <aside class="sidebar">
+    <div class="sidebar-inner">
+
+      <ul class="sidebar-nav motion-element">
+        <li class="sidebar-nav-toc">
+          文章目录
+        </li>
+        <li class="sidebar-nav-overview">
+          站点概览
+        </li>
+      </ul>
+
+      <!--noindex-->
+      <div class="post-toc-wrap sidebar-panel">
+          <div class="post-toc motion-element"><ol class="nav"><li class="nav-item nav-level-2"><a class="nav-link" href="#%E4%B8%80%E3%80%81%E6%A1%88%E4%BE%8B%E8%83%8C%E6%99%AF"><span class="nav-number">1.</span> <span class="nav-text">一、案例背景</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#%E4%BA%8C%E3%80%81%E7%B3%BB%E7%BB%9F%E7%BB%93%E6%9E%84%E4%B8%8E%E4%BF%9D%E6%8A%A4%E5%AF%B9%E8%B1%A1"><span class="nav-number">2.</span> <span class="nav-text">二、系统结构与保护对象</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#%E4%B8%89%E3%80%81%E5%AE%89%E5%85%A8%E9%97%AE%E9%A2%98%E5%88%86%E6%9E%90"><span class="nav-number">3.</span> <span class="nav-text">三、安全问题分析</span></a><ol class="nav-child"><li class="nav-item nav-level-3"><a class="nav-link" href="#1-%E9%80%9A%E4%BF%A1%E8%BF%87%E7%A8%8B%E7%BC%BA%E4%B9%8F%E4%BF%9D%E5%AF%86%E6%80%A7"><span class="nav-number">3.1.</span> <span class="nav-text">1. 通信过程缺乏保密性</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#2-%E8%BA%AB%E4%BB%BD%E8%AE%A4%E8%AF%81%E6%9C%BA%E5%88%B6%E8%96%84%E5%BC%B1"><span class="nav-number">3.2.</span> <span class="nav-text">2. 身份认证机制薄弱</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#3-%E6%95%B0%E6%8D%AE%E5%AE%8C%E6%95%B4%E6%80%A7%E7%BC%BA%E4%B9%8F%E4%BF%9D%E9%9A%9C"><span class="nav-number">3.3.</span> <span class="nav-text">3. 数据完整性缺乏保障</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#4-%E7%BC%BA%E5%B0%91%E4%B8%8D%E5%8F%AF%E6%8A%B5%E8%B5%96%E6%9C%BA%E5%88%B6"><span class="nav-number">3.4.</span> <span class="nav-text">4. 缺少不可抵赖机制</span></a></li></ol></li><li class="nav-item nav-level-2"><a class="nav-link" href="#%E5%9B%9B%E3%80%81%E5%AE%89%E5%85%A8%E7%9B%AE%E6%A0%87"><span class="nav-number">4.</span> <span class="nav-text">四、安全目标</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#%E4%BA%94%E3%80%81%E4%BF%9D%E5%AF%86%E9%80%9A%E4%BF%A1%E6%96%B9%E6%A1%88%E8%AE%BE%E8%AE%A1"><span class="nav-number">5.</span> <span class="nav-text">五、保密通信方案设计</span></a><ol class="nav-child"><li class="nav-item nav-level-3"><a class="nav-link" href="#1-%E8%AE%BE%E8%AE%A1%E6%80%9D%E8%B7%AF"><span class="nav-number">5.1.</span> <span class="nav-text">1. 设计思路</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#2-%E5%8A%A0%E5%AF%86%E6%B5%81%E7%A8%8B"><span class="nav-number">5.2.</span> <span class="nav-text">2. 加密流程</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#3-%E5%AE%89%E5%85%A8%E6%95%88%E6%9E%9C"><span class="nav-number">5.3.</span> <span class="nav-text">3. 安全效果</span></a></li></ol></li><li class="nav-item nav-level-2"><a class="nav-link" href="#%E5%85%AD%E3%80%81%E8%BA%AB%E4%BB%BD%E8%AE%A4%E8%AF%81%E6%96%B9%E6%A1%88%E8%AE%BE%E8%AE%A1"><span class="nav-number">6.</span> <span class="nav-text">六、身份认证方案设计</span></a><ol class="nav-child"><li class="nav-item nav-level-3"><a class="nav-link" href="#1-%E8%AE%BE%E8%AE%A1%E6%80%9D%E8%B7%AF-1"><span class="nav-number">6.1.</span> <span class="nav-text">1. 设计思路</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#2-%E8%AE%A4%E8%AF%81%E6%B5%81%E7%A8%8B"><span class="nav-number">6.2.</span> <span class="nav-text">2. 认证流程</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#3-%E8%BF%9B%E4%B8%80%E6%AD%A5%E5%A2%9E%E5%BC%BA"><span class="nav-number">6.3.</span> <span class="nav-text">3. 进一步增强</span></a></li></ol></li><li class="nav-item nav-level-2"><a class="nav-link" href="#%E4%B8%83%E3%80%81%E6%95%B0%E6%8D%AE%E5%AE%8C%E6%95%B4%E6%80%A7%E6%96%B9%E6%A1%88%E8%AE%BE%E8%AE%A1"><span class="nav-number">7.</span> <span class="nav-text">七、数据完整性方案设计</span></a><ol class="nav-child"><li class="nav-item nav-level-3"><a class="nav-link" href="#1-Hash-%E6%91%98%E8%A6%81%E6%A0%A1%E9%AA%8C"><span class="nav-number">7.1.</span> <span class="nav-text">1. Hash 摘要校验</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#2-HMAC-%E5%AE%8C%E6%95%B4%E6%80%A7%E6%A0%A1%E9%AA%8C"><span class="nav-number">7.2.</span> <span class="nav-text">2. HMAC 完整性校验</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#3-%E7%BB%93%E5%90%88%E6%97%B6%E9%97%B4%E6%88%B3%E5%92%8C%E9%9A%8F%E6%9C%BA%E6%95%B0"><span class="nav-number">7.3.</span> <span class="nav-text">3. 结合时间戳和随机数</span></a></li></ol></li><li class="nav-item nav-level-2"><a class="nav-link" href="#%E5%85%AB%E3%80%81%E6%95%B0%E5%AD%97%E7%AD%BE%E5%90%8D%E4%B8%8E%E4%B8%8D%E5%8F%AF%E6%8A%B5%E8%B5%96%E6%96%B9%E6%A1%88%E8%AE%BE%E8%AE%A1"><span class="nav-number">8.</span> <span class="nav-text">八、数字签名与不可抵赖方案设计</span></a><ol class="nav-child"><li class="nav-item nav-level-3"><a class="nav-link" href="#1-%E8%AE%BE%E8%AE%A1%E6%80%9D%E8%B7%AF-2"><span class="nav-number">8.1.</span> <span class="nav-text">1. 设计思路</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#2-%E7%AD%BE%E5%90%8D%E6%B5%81%E7%A8%8B"><span class="nav-number">8.2.</span> <span class="nav-text">2. 签名流程</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#3-%E9%AA%8C%E7%AD%BE%E6%B5%81%E7%A8%8B"><span class="nav-number">8.3.</span> <span class="nav-text">3. 验签流程</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#4-%E5%8F%AF%E9%80%89%E7%AE%97%E6%B3%95"><span class="nav-number">8.4.</span> <span class="nav-text">4. 可选算法</span></a></li></ol></li><li class="nav-item nav-level-2"><a class="nav-link" href="#%E4%B9%9D%E3%80%81%E7%BB%BC%E5%90%88%E5%AE%89%E5%85%A8%E6%B5%81%E7%A8%8B"><span class="nav-number">9.</span> <span class="nav-text">九、综合安全流程</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#%E5%8D%81%E3%80%81%E5%AF%86%E9%92%A5%E7%AE%A1%E7%90%86%E5%BB%BA%E8%AE%AE"><span class="nav-number">10.</span> <span class="nav-text">十、密钥管理建议</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#%E5%8D%81%E4%B8%80%E3%80%81%E6%95%B0%E6%8D%AE%E5%AD%98%E5%82%A8%E5%AE%89%E5%85%A8%E5%BB%BA%E8%AE%AE"><span class="nav-number">11.</span> <span class="nav-text">十一、数据存储安全建议</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#%E5%8D%81%E4%BA%8C%E3%80%81%E5%AE%A1%E8%AE%A1%E4%B8%8E%E8%BF%BD%E8%B8%AA%E8%AE%BE%E8%AE%A1"><span class="nav-number">12.</span> <span class="nav-text">十二、审计与追踪设计</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#%E5%8D%81%E4%B8%89%E3%80%81%E6%96%B9%E6%A1%88%E5%AF%B9%E5%BA%94%E5%85%B3%E7%B3%BB"><span class="nav-number">13.</span> <span class="nav-text">十三、方案对应关系</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#%E5%8D%81%E5%9B%9B%E3%80%81%E5%AE%9E%E6%96%BD%E6%A3%80%E6%9F%A5%E6%B8%85%E5%8D%95"><span class="nav-number">14.</span> <span class="nav-text">十四、实施检查清单</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#%E5%8D%81%E4%BA%94%E3%80%81%E6%80%BB%E7%BB%93"><span class="nav-number">15.</span> <span class="nav-text">十五、总结</span></a></li></ol></div>
+      </div>
+      <!--/noindex-->
+
+      <div class="site-overview-wrap sidebar-panel">
+        <div class="site-author motion-element" itemprop="author" itemscope itemtype="http://schema.org/Person">
+  <p class="site-author-name" itemprop="name">wokul</p>
+  <div class="site-description" itemprop="description">wokul 的个人博客，记录技术与生活</div>
+</div>
+<div class="site-state-wrap motion-element">
+  <nav class="site-state">
+      <div class="site-state-item site-state-posts">
+          <a href="/archives/">
+        
+          <span class="site-state-item-count">9</span>
+          <span class="site-state-item-name">日志</span>
+        </a>
+      </div>
+      <div class="site-state-item site-state-categories">
+            <a href="/categories/">
+          
+        <span class="site-state-item-count">3</span>
+        <span class="site-state-item-name">分类</span></a>
+      </div>
+      <div class="site-state-item site-state-tags">
+            <a href="/tags/">
+          
+        <span class="site-state-item-count">29</span>
+        <span class="site-state-item-name">标签</span></a>
+      </div>
+  </nav>
+</div>
+
+
+
+      </div>
+
+    </div>
+  </aside>
+  <div id="sidebar-dimmer"></div>
+
+
+      </div>
+    </main>
+
+    <footer class="footer">
+      <div class="footer-inner">
+        
+
+        
+
+<div class="copyright">
+  
+  &copy; 
+  <span itemprop="copyrightYear">2027</span>
+  <span class="with-love">
+    <i class="fa fa-heart"></i>
+  </span>
+  <span class="author" itemprop="copyrightHolder">wokul</span>
+</div>
+
+<!--
+  <div class="powered-by">由 <a href="https://hexo.io/" class="theme-link" rel="noopener" target="_blank">Hexo</a> & <a href="https://muse.theme-next.org/" class="theme-link" rel="noopener" target="_blank">NexT.Muse</a> 强力驱动
+  </div>
+-->
+
+        
+<div class="busuanzi-count">
+  <script async src="https://busuanzi.ibruce.info/busuanzi/2.3/busuanzi.pure.mini.js"></script>
+    <span class="post-meta-item" id="busuanzi_container_site_uv" style="display: none;">
+      <span class="post-meta-item-icon">
+        <i class="fa fa-user"></i>
+      </span>
+      <span class="site-uv" title="总访客量">
+        <span id="busuanzi_value_site_uv"></span>
+      </span>
+    </span>
+    <span class="post-meta-divider">|</span>
+    <span class="post-meta-item" id="busuanzi_container_site_pv" style="display: none;">
+      <span class="post-meta-item-icon">
+        <i class="fa fa-eye"></i>
+      </span>
+      <span class="site-pv" title="总访问量">
+        <span id="busuanzi_value_site_pv"></span>
+      </span>
+    </span>
+</div>
+
+
+
+
+
+
+
+
+      </div>
+    </footer>
+  </div>
+
+  
+  <script src="/lib/anime.min.js"></script>
+  <script src="//cdn.jsdelivr.net/npm/medium-zoom@1/dist/medium-zoom.min.js"></script>
+  <script src="//cdn.jsdelivr.net/npm/lozad@1/dist/lozad.min.js"></script>
+  <script src="/lib/velocity/velocity.min.js"></script>
+  <script src="/lib/velocity/velocity.ui.min.js"></script>
+
+<script src="/js/utils.js"></script>
+
+<script src="/js/motion.js"></script>
+
+
+<script src="/js/schemes/muse.js"></script>
+
+
+<script src="/js/next-boot.js"></script>
+
+
+
+
+  
+
+
+
+
+  
+<script src="/js/local-search.js"></script>
+
+
+
+
+
+
+
+
+
+
+
+
+
+  
+
+  
+<script src="https://cdn.jsdelivr.net/npm/aplayer/dist/APlayer.min.js"></script>
+<div id="aplayer-container"></div>
+<script>
+(function() {
+  function init(localData) {
+    if (typeof APlayer === 'undefined') {
+      return setTimeout(function() { init(localData); }, 500);
+    }
+    try {
+      new APlayer({
+        container: document.getElementById('aplayer-container'),
+        fixed: true,
+        mini: true,
+        autoplay: false,
+        loop: 'all',
+        order: 'list',
+        preload: 'auto',
+        volume: 0.7,
+        mutex: true,
+        listFolded: true,
+        theme: '#b7daff',
+        audio: localData || []
+      });
+      moveToRight();
+    } catch(e) {
+      console.error('APlayer:', e);
+    }
+  }
+
+  function moveToRight() {
+    // 等待 APlayer 渲染完成，将播放器定位到右下角
+    var t = setInterval(function() {
+      var el = document.querySelector('.aplayer-fixed');
+      if (el) {
+        el.style.setProperty('left', 'auto', 'important');
+        el.style.setProperty('right', '0', 'important');
+      }
+      var body = document.querySelector('.aplayer-fixed .aplayer-body');
+      if (body) {
+        body.style.setProperty('left', 'auto', 'important');
+        body.style.setProperty('right', '0', 'important');
+      }
+    }, 100);
+    setTimeout(function() { clearInterval(t); }, 5000);
+  }
+
+  // ---- 数据加载 ----
+  fetch('/music/playlist.json')
+    .then(function(r) { return r.json(); })
+    .then(function(data) {
+      if (data && data.length > 0) { init(data); }
+      else { throw new Error('empty'); }
+    })
+    .catch(function() {
+      var url = 'https://api.injahow.cn/meting/?server=netease&type=playlist&id=4892707946';
+      fetch(url)
+        .then(function(r) { return r.json(); })
+        .then(function(d) {
+          if (d && d.length > 0) {
+            init(d.map(function(s) {
+              var id = s.url.split('id=').pop();
+              return { name: s.name, artist: s.artist, url: 'https://api.injahow.cn/meting/?server=netease&type=url&id=' + id + '&br=999000', cover: s.pic, lrc: s.lrc };
+            }));
+          }
+        })
+        .catch(function() {
+          init([{ name: 'Flamo', artist: 'Sample', url: '/music/Flamo.mp3', cover: '/images/星之终途 (6).jpg' }]);
+        });
+    });
+})();
+</script>
+
+<!-- Giscus 评论系统 -->
+
+<div class="giscus-container">
+  <script src="https://giscus.app/client.js"
+    data-repo="wokul4/wokul4.github.io"
+    data-repo-id="R_kgDOOWsRXA"
+    data-category="Announcements"
+    data-category-id="DIC_kwDOOWsRXM4C8QFd"
+    data-mapping="pathname"
+    data-strict="0"
+    data-reactions-enabled="1"
+    data-emit-metadata="0"
+    data-input-position="bottom"
+    data-theme="preferred_color_scheme"
+    data-lang="zh-CN"
+    data-loading="lazy"
+    crossorigin="anonymous"
+    async>
+  </script>
+</div>
+
+
+<!-- 横幅右上角 "更多" 下拉菜单 -->
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+  if (document.getElementById('nav-more-ready')) return;
+
+  var menu = document.getElementById('menu');
+  if (!menu) return;
+
+  // 找到低频菜单项
+  var moveItems = ['about', 'links', 'photos', 'rss', 'sitemap', 'writing'];
+  var itemsToMove = [];
+  moveItems.forEach(function(name) {
+    var el = menu.querySelector('.menu-item-' + name);
+    if (el) itemsToMove.push(el);
+  });
+  if (itemsToMove.length === 0) return;
+
+  // 从菜单中移除
+  itemsToMove.forEach(function(el) { el.parentNode.removeChild(el); });
+
+  // 找到横幅容器
+  var banner = document.querySelector('.site-brand-container') ||
+               document.querySelector('.header-inner') ||
+               document.querySelector('.header');
+  if (!banner) return;
+
+  // 构建 "更多" 按钮
+  var navMore = document.createElement('div');
+  navMore.id = 'nav-more-ready';
+  navMore.className = 'nav-more';
+
+  var toggle = document.createElement('span');
+  toggle.className = 'nav-more-toggle';
+  toggle.innerHTML = '更多<span class="arrow">&#9660;</span>';
+
+  var dropdown = document.createElement('ul');
+  dropdown.className = 'nav-more-menu';
+
+  itemsToMove.forEach(function(el) { dropdown.appendChild(el); });
+
+  navMore.appendChild(toggle);
+  navMore.appendChild(dropdown);
+  banner.appendChild(navMore);
+
+  // 展开/收起
+  toggle.addEventListener('click', function(e) {
+    e.stopPropagation();
+    navMore.classList.toggle('is-open');
+    toggle.classList.toggle('is-open');
+  });
+
+  // 点击外部关闭
+  document.addEventListener('click', function(e) {
+    if (!navMore.contains(e.target)) {
+      navMore.classList.remove('is-open');
+      toggle.classList.remove('is-open');
+    }
+  });
+});
+</script>
+
+<!-- 背景切换器 -->
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+  if (document.querySelector('.bg-switcher')) return;
+
+  var STORAGE_KEY = 'site-background';
+
+  var bak = '/images/backgrounds/';
+  var backgrounds = [
+    { name: '默认', value: 'default', url: '/images/星之终途 (6).jpg' },
+    { name: '背景 1', value: 'bg-1', url: bak + 'bg-1.jpg' },
+    { name: '背景 2', value: 'bg-2', url: bak + '虚之少女 (2).png' },
+    { name: '背景 3', value: 'bg-3', url: bak + '天使☆骚骚 RE-BOOT！.jpg' },
+    { name: '背景 4', value: 'bg-4', url: bak + '妹的圣域加奈.jpg' },
+    { name: '背景 5', value: 'bg-5', url: bak + '与恋爱初次见面蓝泽紫 (2).jpg' },
+    { name: '背景 6', value: 'bg-6', url: bak + '星之终途 (1).jpg' },
+    { name: '背景 7', value: 'bg-7', url: bak + '星之终途 (4).jpg' },
+    { name: '背景 8', value: 'bg-8', url: bak + '流星世界演绎者雪纺・迈克杜格尔 (4).jpg' },
+    { name: '背景 9', value: 'bg-9', url: bak + '恋狱～月狂病FHD (17).jpg' }
+  ];
+
+  function getStorage() {
+    try { return localStorage.getItem(STORAGE_KEY); } catch (e) { return null; }
+  }
+
+  function setStorage(val) {
+    try { localStorage.setItem(STORAGE_KEY, val); } catch (e) {}
+  }
+
+  function findBg(val) {
+    for (var i = 0; i < backgrounds.length; i++) {
+      if (backgrounds[i].value === val) return backgrounds[i];
+    }
+    return backgrounds[0];
+  }
+
+  function applyBg(value) {
+    var bg = findBg(value);
+    document.documentElement.style.setProperty('--site-bg-image', "url('" + bg.url + "')");
+    var opts = document.querySelectorAll('.bg-switcher-option');
+    for (var i = 0; i < opts.length; i++) {
+      opts[i].classList.toggle('is-active', opts[i].getAttribute('data-bg') === bg.value);
+    }
+    setStorage(bg.value);
+  }
+
+  var switcher = document.createElement('div');
+  switcher.className = 'bg-switcher';
+
+  var toggle = document.createElement('button');
+  toggle.className = 'bg-switcher-toggle';
+  toggle.type = 'button';
+  toggle.textContent = '背景';
+
+  var panel = document.createElement('div');
+  panel.className = 'bg-switcher-panel';
+
+  for (var i = 0; i < backgrounds.length; i++) {
+    (function(bg) {
+      var opt = document.createElement('button');
+      opt.className = 'bg-switcher-option';
+      opt.type = 'button';
+      opt.setAttribute('data-bg', bg.value);
+      opt.textContent = bg.name;
+      opt.addEventListener('click', function () {
+        applyBg(bg.value);
+        switcher.classList.remove('is-open');
+      });
+      panel.appendChild(opt);
+    })(backgrounds[i]);
+  }
+
+  toggle.addEventListener('click', function (e) {
+    e.stopPropagation();
+    switcher.classList.toggle('is-open');
+  });
+
+  switcher.addEventListener('click', function (e) { e.stopPropagation(); });
+
+  document.addEventListener('click', function () {
+    switcher.classList.remove('is-open');
+  });
+
+  switcher.appendChild(toggle);
+  switcher.appendChild(panel);
+  document.body.appendChild(switcher);
+
+  applyBg(getStorage() || 'default');
+});
+</script>
+
+</body>
+</html>

@@ -1,0 +1,689 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=2">
+<meta name="theme-color" content="#222">
+<meta name="generator" content="Hexo 7.3.0">
+  <link rel="apple-touch-icon" sizes="180x180" href="/images/apple-touch-icon-next.png">
+  <link rel="icon" type="image/png" sizes="32x32" href="/images/favicon-32x32-next.png">
+  <link rel="icon" type="image/png" sizes="16x16" href="/images/favicon-16x16-next.png">
+  <link rel="mask-icon" href="/images/logo.svg" color="#222">
+
+<link rel="stylesheet" href="/css/main.css">
+
+
+<link rel="stylesheet" href="/lib/font-awesome/css/all.min.css">
+
+<script id="hexo-configurations">
+    var NexT = window.NexT || {};
+    var CONFIG = {"hostname":"wokul4.github.io","root":"/","scheme":"Muse","version":"7.8.0","exturl":false,"sidebar":{"position":"left","display":"post","padding":18,"offset":12,"onmobile":false},"copycode":{"enable":true,"show_result":true,"style":"flat"},"back2top":{"enable":true,"sidebar":false,"scrollpercent":false},"bookmark":{"enable":false,"color":"#222","save":"auto"},"fancybox":false,"mediumzoom":true,"lazyload":true,"pangu":false,"comments":{"style":"tabs","active":null,"storage":true,"lazyload":false,"nav":null},"algolia":{"hits":{"per_page":10},"labels":{"input_placeholder":"Search for Posts","hits_empty":"We didn't find any results for the search: ${query}","hits_stats":"${hits} results found in ${time} ms"}},"localsearch":{"enable":true,"trigger":"auto","top_n_per_article":1,"unescape":false,"preload":true},"motion":{"enable":true,"async":false,"transition":{"post_block":"fadeIn","post_header":"slideDownIn","post_body":"slideDownIn","coll_header":"slideLeftIn","sidebar":"slideUpIn"}},"path":"search.xml"};
+  </script>
+
+  <meta name="description" content="wokul 的个人博客，记录技术与生活">
+<meta property="og:type" content="website">
+<meta property="og:title" content="wokul的小站">
+<meta property="og:url" content="https://wokul4.github.io/tags/Nginx/index.html">
+<meta property="og:site_name" content="wokul的小站">
+<meta property="og:description" content="wokul 的个人博客，记录技术与生活">
+<meta property="og:locale" content="zh_CN">
+<meta property="article:author" content="wokul">
+<meta property="article:tag" content="个人博客">
+<meta property="article:tag" content="技术">
+<meta property="article:tag" content="生活">
+<meta property="article:tag" content="日记">
+<meta property="article:tag" content="wokul">
+<meta name="twitter:card" content="summary">
+
+<link rel="canonical" href="https://wokul4.github.io/tags/Nginx/">
+
+
+<script id="page-configurations">
+  // https://hexo.io/docs/variables.html
+  CONFIG.page = {
+    sidebar: "",
+    isHome : false,
+    isPost : false,
+    lang   : 'zh-CN'
+  };
+</script>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/aplayer/dist/APlayer.min.css">
+<link rel="manifest" href="/manifest.json">
+<meta name="theme-color" content="#222222">
+
+  <title>标签: Nginx | wokul的小站</title>
+  
+
+
+
+
+
+
+  <noscript>
+  <style>
+  .use-motion .brand,
+  .use-motion .menu-item,
+  .sidebar-inner,
+  .use-motion .post-block,
+  .use-motion .pagination,
+  .use-motion .comments,
+  .use-motion .post-header,
+  .use-motion .post-body,
+  .use-motion .collection-header { opacity: initial; }
+
+  .use-motion .site-title,
+  .use-motion .site-subtitle {
+    opacity: initial;
+    top: initial;
+  }
+
+  .use-motion .logo-line-before i { left: initial; }
+  .use-motion .logo-line-after i { right: initial; }
+  </style>
+</noscript>
+
+<link rel="alternate" href="/atom.xml" title="wokul的小站" type="application/atom+xml">
+</head>
+
+<body itemscope itemtype="http://schema.org/WebPage">
+  <div class="container use-motion">
+    <div class="headband"></div>
+
+    <header class="header" itemscope itemtype="http://schema.org/WPHeader">
+      <div class="header-inner"><div class="site-brand-container">
+  <div class="site-nav-toggle">
+    <div class="toggle" aria-label="切换导航栏">
+      <span class="toggle-line toggle-line-first"></span>
+      <span class="toggle-line toggle-line-middle"></span>
+      <span class="toggle-line toggle-line-last"></span>
+    </div>
+  </div>
+
+  <div class="site-meta">
+
+    <a href="/" class="brand" rel="start">
+      <span class="logo-line-before"><i></i></span>
+      <h1 class="site-title">wokul的小站</h1>
+      <span class="logo-line-after"><i></i></span>
+    </a>
+      <p class="site-subtitle" itemprop="description">记录与分享</p>
+  </div>
+
+  <div class="site-nav-right">
+    <div class="toggle popup-trigger">
+        <i class="fa fa-search fa-fw fa-lg"></i>
+    </div>
+  </div>
+</div>
+
+
+
+
+<nav class="site-nav">
+  <ul id="menu" class="main-menu menu">
+        <li class="menu-item menu-item-home">
+
+    <a href="/" rel="section"><i class="fa fa-home fa-fw"></i>首页</a>
+
+  </li>
+        <li class="menu-item menu-item-tags">
+
+    <a href="/tags/" rel="section"><i class="fa fa-tags fa-fw"></i>标签</a>
+
+  </li>
+        <li class="menu-item menu-item-categories">
+
+    <a href="/categories/" rel="section"><i class="fa fa-th fa-fw"></i>分类</a>
+
+  </li>
+        <li class="menu-item menu-item-archives">
+
+    <a href="/archives/" rel="section"><i class="fa fa-archive fa-fw"></i>归档</a>
+
+  </li>
+        <li class="menu-item menu-item-about">
+
+    <a href="/about/" rel="section"><i class="fa fa-user fa-fw"></i>关于</a>
+
+  </li>
+        <li class="menu-item menu-item-links">
+
+    <a href="/links/" rel="section"><i class="fa fa-link fa-fw"></i>links</a>
+
+  </li>
+        <li class="menu-item menu-item-photos">
+
+    <a href="/photos/" rel="section"><i class="fa fa-camera fa-fw"></i>photos</a>
+
+  </li>
+        <li class="menu-item menu-item-rss">
+
+    <a href="/atom.xml" rel="section"><i class="fa fa-rss fa-fw"></i>rss</a>
+
+  </li>
+        <li class="menu-item menu-item-sitemap">
+
+    <a href="/sitemap/" rel="section"><i class="fa fa-sitemap fa-fw"></i>站点地图</a>
+
+  </li>
+        <li class="menu-item menu-item-writing">
+
+    <a href="/write-guide/" rel="section"><i class="fa fa-pen fa-fw"></i>writing</a>
+
+  </li>
+      <li class="menu-item menu-item-search">
+        <a role="button" class="popup-trigger"><i class="fa fa-search fa-fw"></i>搜索
+        </a>
+      </li>
+  </ul>
+</nav>
+
+
+
+  <div class="search-pop-overlay">
+    <div class="popup search-popup">
+        <div class="search-header">
+  <span class="search-icon">
+    <i class="fa fa-search"></i>
+  </span>
+  <div class="search-input-container">
+    <input autocomplete="off" autocapitalize="off"
+           placeholder="搜索..." spellcheck="false"
+           type="search" class="search-input">
+  </div>
+  <span class="popup-btn-close">
+    <i class="fa fa-times-circle"></i>
+  </span>
+</div>
+<div id="search-result">
+  <div id="no-result">
+    <i class="fa fa-spinner fa-pulse fa-5x fa-fw"></i>
+  </div>
+</div>
+
+    </div>
+  </div>
+
+</div>
+    </header>
+
+    
+  <div class="back-to-top">
+    <i class="fa fa-arrow-up"></i>
+    <span>0%</span>
+  </div>
+  <div class="reading-progress-bar"></div>
+
+
+    <main class="main">
+      <div class="main-inner">
+        <div class="content-wrap">
+          
+
+          <div class="content tag">
+            
+
+  
+  
+  
+  <div class="post-block">
+    <div class="posts-collapse">
+      <div class="collection-title">
+        <h2 class="collection-header">Nginx
+          <small>标签</small>
+        </h2>
+      </div>
+
+      
+    <div class="collection-year">
+      <span class="collection-header">2026</span>
+    </div>
+
+  <article itemscope itemtype="http://schema.org/Article">
+    <header class="post-header">
+
+      <div class="post-meta">
+        <time itemprop="dateCreated"
+              datetime="2026-05-04T20:00:00+08:00"
+              content="2026-05-04">
+          05-04
+        </time>
+      </div>
+
+      <div class="post-title">
+          <a class="post-title-link" href="/2026/05/04/Docker-%E9%83%A8%E7%BD%B2-Nextcloud-WordPress-OnlyOffice-%E4%B8%8E-Nginx-%E5%8F%8D%E5%90%91%E4%BB%A3%E7%90%86/" itemprop="url">
+            <span itemprop="name">Docker 部署 Nextcloud、WordPress、OnlyOffice 与 Nginx 反向代理</span>
+          </a>
+      </div>
+
+    </header>
+  </article>
+
+    </div>
+  </div>
+  
+  
+  
+
+  
+
+
+
+          </div>
+          
+
+<script>
+  window.addEventListener('tabs:register', () => {
+    let { activeClass } = CONFIG.comments;
+    if (CONFIG.comments.storage) {
+      activeClass = localStorage.getItem('comments_active') || activeClass;
+    }
+    if (activeClass) {
+      let activeTab = document.querySelector(`a[href="#comment-${activeClass}"]`);
+      if (activeTab) {
+        activeTab.click();
+      }
+    }
+  });
+  if (CONFIG.comments.storage) {
+    window.addEventListener('tabs:click', event => {
+      if (!event.target.matches('.tabs-comment .tab-content .tab-pane')) return;
+      let commentClass = event.target.classList[1];
+      localStorage.setItem('comments_active', commentClass);
+    });
+  }
+</script>
+
+        </div>
+          
+  
+  <div class="toggle sidebar-toggle">
+    <span class="toggle-line toggle-line-first"></span>
+    <span class="toggle-line toggle-line-middle"></span>
+    <span class="toggle-line toggle-line-last"></span>
+  </div>
+
+  <aside class="sidebar">
+    <div class="sidebar-inner">
+
+      <ul class="sidebar-nav motion-element">
+        <li class="sidebar-nav-toc">
+          文章目录
+        </li>
+        <li class="sidebar-nav-overview">
+          站点概览
+        </li>
+      </ul>
+
+      <!--noindex-->
+      <div class="post-toc-wrap sidebar-panel">
+      </div>
+      <!--/noindex-->
+
+      <div class="site-overview-wrap sidebar-panel">
+        <div class="site-author motion-element" itemprop="author" itemscope itemtype="http://schema.org/Person">
+  <p class="site-author-name" itemprop="name">wokul</p>
+  <div class="site-description" itemprop="description">wokul 的个人博客，记录技术与生活</div>
+</div>
+<div class="site-state-wrap motion-element">
+  <nav class="site-state">
+      <div class="site-state-item site-state-posts">
+          <a href="/archives/">
+        
+          <span class="site-state-item-count">9</span>
+          <span class="site-state-item-name">日志</span>
+        </a>
+      </div>
+      <div class="site-state-item site-state-categories">
+            <a href="/categories/">
+          
+        <span class="site-state-item-count">3</span>
+        <span class="site-state-item-name">分类</span></a>
+      </div>
+      <div class="site-state-item site-state-tags">
+            <a href="/tags/">
+          
+        <span class="site-state-item-count">29</span>
+        <span class="site-state-item-name">标签</span></a>
+      </div>
+  </nav>
+</div>
+
+
+
+      </div>
+
+    </div>
+  </aside>
+  <div id="sidebar-dimmer"></div>
+
+
+      </div>
+    </main>
+
+    <footer class="footer">
+      <div class="footer-inner">
+        
+
+        
+
+<div class="copyright">
+  
+  &copy; 
+  <span itemprop="copyrightYear">2027</span>
+  <span class="with-love">
+    <i class="fa fa-heart"></i>
+  </span>
+  <span class="author" itemprop="copyrightHolder">wokul</span>
+</div>
+
+<!--
+  <div class="powered-by">由 <a href="https://hexo.io/" class="theme-link" rel="noopener" target="_blank">Hexo</a> & <a href="https://muse.theme-next.org/" class="theme-link" rel="noopener" target="_blank">NexT.Muse</a> 强力驱动
+  </div>
+-->
+
+        
+<div class="busuanzi-count">
+  <script async src="https://busuanzi.ibruce.info/busuanzi/2.3/busuanzi.pure.mini.js"></script>
+    <span class="post-meta-item" id="busuanzi_container_site_uv" style="display: none;">
+      <span class="post-meta-item-icon">
+        <i class="fa fa-user"></i>
+      </span>
+      <span class="site-uv" title="总访客量">
+        <span id="busuanzi_value_site_uv"></span>
+      </span>
+    </span>
+    <span class="post-meta-divider">|</span>
+    <span class="post-meta-item" id="busuanzi_container_site_pv" style="display: none;">
+      <span class="post-meta-item-icon">
+        <i class="fa fa-eye"></i>
+      </span>
+      <span class="site-pv" title="总访问量">
+        <span id="busuanzi_value_site_pv"></span>
+      </span>
+    </span>
+</div>
+
+
+
+
+
+
+
+
+      </div>
+    </footer>
+  </div>
+
+  
+  <script src="/lib/anime.min.js"></script>
+  <script src="//cdn.jsdelivr.net/npm/medium-zoom@1/dist/medium-zoom.min.js"></script>
+  <script src="//cdn.jsdelivr.net/npm/lozad@1/dist/lozad.min.js"></script>
+  <script src="/lib/velocity/velocity.min.js"></script>
+  <script src="/lib/velocity/velocity.ui.min.js"></script>
+
+<script src="/js/utils.js"></script>
+
+<script src="/js/motion.js"></script>
+
+
+<script src="/js/schemes/muse.js"></script>
+
+
+<script src="/js/next-boot.js"></script>
+
+
+
+
+  
+
+
+
+
+  
+<script src="/js/local-search.js"></script>
+
+
+
+
+
+
+
+
+
+
+
+
+
+  
+
+  
+<script src="https://cdn.jsdelivr.net/npm/aplayer/dist/APlayer.min.js"></script>
+<div id="aplayer-container"></div>
+<script>
+(function() {
+  function init(localData) {
+    if (typeof APlayer === 'undefined') {
+      return setTimeout(function() { init(localData); }, 500);
+    }
+    try {
+      new APlayer({
+        container: document.getElementById('aplayer-container'),
+        fixed: true,
+        mini: true,
+        autoplay: false,
+        loop: 'all',
+        order: 'list',
+        preload: 'auto',
+        volume: 0.7,
+        mutex: true,
+        listFolded: true,
+        theme: '#b7daff',
+        audio: localData || []
+      });
+      moveToRight();
+    } catch(e) {
+      console.error('APlayer:', e);
+    }
+  }
+
+  function moveToRight() {
+    // 等待 APlayer 渲染完成，将播放器定位到右下角
+    var t = setInterval(function() {
+      var el = document.querySelector('.aplayer-fixed');
+      if (el) {
+        el.style.setProperty('left', 'auto', 'important');
+        el.style.setProperty('right', '0', 'important');
+      }
+      var body = document.querySelector('.aplayer-fixed .aplayer-body');
+      if (body) {
+        body.style.setProperty('left', 'auto', 'important');
+        body.style.setProperty('right', '0', 'important');
+      }
+    }, 100);
+    setTimeout(function() { clearInterval(t); }, 5000);
+  }
+
+  // ---- 数据加载 ----
+  fetch('/music/playlist.json')
+    .then(function(r) { return r.json(); })
+    .then(function(data) {
+      if (data && data.length > 0) { init(data); }
+      else { throw new Error('empty'); }
+    })
+    .catch(function() {
+      var url = 'https://api.injahow.cn/meting/?server=netease&type=playlist&id=4892707946';
+      fetch(url)
+        .then(function(r) { return r.json(); })
+        .then(function(d) {
+          if (d && d.length > 0) {
+            init(d.map(function(s) {
+              var id = s.url.split('id=').pop();
+              return { name: s.name, artist: s.artist, url: 'https://api.injahow.cn/meting/?server=netease&type=url&id=' + id + '&br=999000', cover: s.pic, lrc: s.lrc };
+            }));
+          }
+        })
+        .catch(function() {
+          init([{ name: 'Flamo', artist: 'Sample', url: '/music/Flamo.mp3', cover: '/images/星之终途 (6).jpg' }]);
+        });
+    });
+})();
+</script>
+
+<!-- Giscus 评论系统 -->
+
+
+<!-- 横幅右上角 "更多" 下拉菜单 -->
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+  if (document.getElementById('nav-more-ready')) return;
+
+  var menu = document.getElementById('menu');
+  if (!menu) return;
+
+  // 找到低频菜单项
+  var moveItems = ['about', 'links', 'photos', 'rss', 'sitemap', 'writing'];
+  var itemsToMove = [];
+  moveItems.forEach(function(name) {
+    var el = menu.querySelector('.menu-item-' + name);
+    if (el) itemsToMove.push(el);
+  });
+  if (itemsToMove.length === 0) return;
+
+  // 从菜单中移除
+  itemsToMove.forEach(function(el) { el.parentNode.removeChild(el); });
+
+  // 找到横幅容器
+  var banner = document.querySelector('.site-brand-container') ||
+               document.querySelector('.header-inner') ||
+               document.querySelector('.header');
+  if (!banner) return;
+
+  // 构建 "更多" 按钮
+  var navMore = document.createElement('div');
+  navMore.id = 'nav-more-ready';
+  navMore.className = 'nav-more';
+
+  var toggle = document.createElement('span');
+  toggle.className = 'nav-more-toggle';
+  toggle.innerHTML = '更多<span class="arrow">&#9660;</span>';
+
+  var dropdown = document.createElement('ul');
+  dropdown.className = 'nav-more-menu';
+
+  itemsToMove.forEach(function(el) { dropdown.appendChild(el); });
+
+  navMore.appendChild(toggle);
+  navMore.appendChild(dropdown);
+  banner.appendChild(navMore);
+
+  // 展开/收起
+  toggle.addEventListener('click', function(e) {
+    e.stopPropagation();
+    navMore.classList.toggle('is-open');
+    toggle.classList.toggle('is-open');
+  });
+
+  // 点击外部关闭
+  document.addEventListener('click', function(e) {
+    if (!navMore.contains(e.target)) {
+      navMore.classList.remove('is-open');
+      toggle.classList.remove('is-open');
+    }
+  });
+});
+</script>
+
+<!-- 背景切换器 -->
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+  if (document.querySelector('.bg-switcher')) return;
+
+  var STORAGE_KEY = 'site-background';
+
+  var bak = '/images/backgrounds/';
+  var backgrounds = [
+    { name: '默认', value: 'default', url: '/images/星之终途 (6).jpg' },
+    { name: '背景 1', value: 'bg-1', url: bak + 'bg-1.jpg' },
+    { name: '背景 2', value: 'bg-2', url: bak + '虚之少女 (2).png' },
+    { name: '背景 3', value: 'bg-3', url: bak + '天使☆骚骚 RE-BOOT！.jpg' },
+    { name: '背景 4', value: 'bg-4', url: bak + '妹的圣域加奈.jpg' },
+    { name: '背景 5', value: 'bg-5', url: bak + '与恋爱初次见面蓝泽紫 (2).jpg' },
+    { name: '背景 6', value: 'bg-6', url: bak + '星之终途 (1).jpg' },
+    { name: '背景 7', value: 'bg-7', url: bak + '星之终途 (4).jpg' },
+    { name: '背景 8', value: 'bg-8', url: bak + '流星世界演绎者雪纺・迈克杜格尔 (4).jpg' },
+    { name: '背景 9', value: 'bg-9', url: bak + '恋狱～月狂病FHD (17).jpg' }
+  ];
+
+  function getStorage() {
+    try { return localStorage.getItem(STORAGE_KEY); } catch (e) { return null; }
+  }
+
+  function setStorage(val) {
+    try { localStorage.setItem(STORAGE_KEY, val); } catch (e) {}
+  }
+
+  function findBg(val) {
+    for (var i = 0; i < backgrounds.length; i++) {
+      if (backgrounds[i].value === val) return backgrounds[i];
+    }
+    return backgrounds[0];
+  }
+
+  function applyBg(value) {
+    var bg = findBg(value);
+    document.documentElement.style.setProperty('--site-bg-image', "url('" + bg.url + "')");
+    var opts = document.querySelectorAll('.bg-switcher-option');
+    for (var i = 0; i < opts.length; i++) {
+      opts[i].classList.toggle('is-active', opts[i].getAttribute('data-bg') === bg.value);
+    }
+    setStorage(bg.value);
+  }
+
+  var switcher = document.createElement('div');
+  switcher.className = 'bg-switcher';
+
+  var toggle = document.createElement('button');
+  toggle.className = 'bg-switcher-toggle';
+  toggle.type = 'button';
+  toggle.textContent = '背景';
+
+  var panel = document.createElement('div');
+  panel.className = 'bg-switcher-panel';
+
+  for (var i = 0; i < backgrounds.length; i++) {
+    (function(bg) {
+      var opt = document.createElement('button');
+      opt.className = 'bg-switcher-option';
+      opt.type = 'button';
+      opt.setAttribute('data-bg', bg.value);
+      opt.textContent = bg.name;
+      opt.addEventListener('click', function () {
+        applyBg(bg.value);
+        switcher.classList.remove('is-open');
+      });
+      panel.appendChild(opt);
+    })(backgrounds[i]);
+  }
+
+  toggle.addEventListener('click', function (e) {
+    e.stopPropagation();
+    switcher.classList.toggle('is-open');
+  });
+
+  switcher.addEventListener('click', function (e) { e.stopPropagation(); });
+
+  document.addEventListener('click', function () {
+    switcher.classList.remove('is-open');
+  });
+
+  switcher.appendChild(toggle);
+  switcher.appendChild(panel);
+  document.body.appendChild(switcher);
+
+  applyBg(getStorage() || 'default');
+});
+</script>
+
+</body>
+</html>

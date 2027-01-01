@@ -1,0 +1,761 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=2">
+<meta name="theme-color" content="#222">
+<meta name="generator" content="Hexo 7.3.0">
+  <link rel="apple-touch-icon" sizes="180x180" href="/images/apple-touch-icon-next.png">
+  <link rel="icon" type="image/png" sizes="32x32" href="/images/favicon-32x32-next.png">
+  <link rel="icon" type="image/png" sizes="16x16" href="/images/favicon-16x16-next.png">
+  <link rel="mask-icon" href="/images/logo.svg" color="#222">
+
+<link rel="stylesheet" href="/css/main.css">
+
+
+<link rel="stylesheet" href="/lib/font-awesome/css/all.min.css">
+
+<script id="hexo-configurations">
+    var NexT = window.NexT || {};
+    var CONFIG = {"hostname":"wokul4.github.io","root":"/","scheme":"Muse","version":"7.8.0","exturl":false,"sidebar":{"position":"left","display":"post","padding":18,"offset":12,"onmobile":false},"copycode":{"enable":true,"show_result":true,"style":"flat"},"back2top":{"enable":true,"sidebar":false,"scrollpercent":false},"bookmark":{"enable":false,"color":"#222","save":"auto"},"fancybox":false,"mediumzoom":true,"lazyload":true,"pangu":false,"comments":{"style":"tabs","active":null,"storage":true,"lazyload":false,"nav":null},"algolia":{"hits":{"per_page":10},"labels":{"input_placeholder":"Search for Posts","hits_empty":"We didn't find any results for the search: ${query}","hits_stats":"${hits} results found in ${time} ms"}},"localsearch":{"enable":true,"trigger":"auto","top_n_per_article":1,"unescape":false,"preload":true},"motion":{"enable":true,"async":false,"transition":{"post_block":"fadeIn","post_header":"slideDownIn","post_body":"slideDownIn","coll_header":"slideLeftIn","sidebar":"slideUpIn"}},"path":"search.xml"};
+  </script>
+
+  <meta name="description" content="本文档说明如何通过 GitHub 网页向本博客投稿。 前置条件 一个 GitHub 账号 仓库的写入权限（wokul4&#x2F;wokul4.github.io） 用浏览器打开该仓库  1. 普通文章1.1 切换到 source 分支在仓库首页点击分支下拉菜单，切换到 source 分支。  不要修改 master 分支。master 由 GitHub Actions 自动构建生成，手动修改会被覆盖。">
+<meta property="og:type" content="website">
+<meta property="og:title" content="写作指南">
+<meta property="og:url" content="https://wokul4.github.io/write-guide/index.html">
+<meta property="og:site_name" content="wokul的小站">
+<meta property="og:description" content="本文档说明如何通过 GitHub 网页向本博客投稿。 前置条件 一个 GitHub 账号 仓库的写入权限（wokul4&#x2F;wokul4.github.io） 用浏览器打开该仓库  1. 普通文章1.1 切换到 source 分支在仓库首页点击分支下拉菜单，切换到 source 分支。  不要修改 master 分支。master 由 GitHub Actions 自动构建生成，手动修改会被覆盖。">
+<meta property="og:locale" content="zh_CN">
+<meta property="article:published_time" content="2026-05-04T14:00:00.000Z">
+<meta property="article:modified_time" content="2027-01-01T17:08:00.241Z">
+<meta property="article:author" content="wokul">
+<meta property="article:tag" content="个人博客">
+<meta property="article:tag" content="技术">
+<meta property="article:tag" content="生活">
+<meta property="article:tag" content="日记">
+<meta property="article:tag" content="wokul">
+<meta name="twitter:card" content="summary">
+
+<link rel="canonical" href="https://wokul4.github.io/write-guide/">
+
+
+<script id="page-configurations">
+  // https://hexo.io/docs/variables.html
+  CONFIG.page = {
+    sidebar: "",
+    isHome : false,
+    isPost : false,
+    lang   : 'zh-CN'
+  };
+</script>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/aplayer/dist/APlayer.min.css">
+<link rel="manifest" href="/manifest.json">
+<meta name="theme-color" content="#222222">
+
+  <title>写作指南 | wokul的小站
+</title>
+  
+
+
+
+
+
+
+  <noscript>
+  <style>
+  .use-motion .brand,
+  .use-motion .menu-item,
+  .sidebar-inner,
+  .use-motion .post-block,
+  .use-motion .pagination,
+  .use-motion .comments,
+  .use-motion .post-header,
+  .use-motion .post-body,
+  .use-motion .collection-header { opacity: initial; }
+
+  .use-motion .site-title,
+  .use-motion .site-subtitle {
+    opacity: initial;
+    top: initial;
+  }
+
+  .use-motion .logo-line-before i { left: initial; }
+  .use-motion .logo-line-after i { right: initial; }
+  </style>
+</noscript>
+
+<link rel="alternate" href="/atom.xml" title="wokul的小站" type="application/atom+xml">
+</head>
+
+<body itemscope itemtype="http://schema.org/WebPage">
+  <div class="container use-motion">
+    <div class="headband"></div>
+
+    <header class="header" itemscope itemtype="http://schema.org/WPHeader">
+      <div class="header-inner"><div class="site-brand-container">
+  <div class="site-nav-toggle">
+    <div class="toggle" aria-label="切换导航栏">
+      <span class="toggle-line toggle-line-first"></span>
+      <span class="toggle-line toggle-line-middle"></span>
+      <span class="toggle-line toggle-line-last"></span>
+    </div>
+  </div>
+
+  <div class="site-meta">
+
+    <a href="/" class="brand" rel="start">
+      <span class="logo-line-before"><i></i></span>
+      <h1 class="site-title">wokul的小站</h1>
+      <span class="logo-line-after"><i></i></span>
+    </a>
+      <p class="site-subtitle" itemprop="description">记录与分享</p>
+  </div>
+
+  <div class="site-nav-right">
+    <div class="toggle popup-trigger">
+        <i class="fa fa-search fa-fw fa-lg"></i>
+    </div>
+  </div>
+</div>
+
+
+
+
+<nav class="site-nav">
+  <ul id="menu" class="main-menu menu">
+        <li class="menu-item menu-item-home">
+
+    <a href="/" rel="section"><i class="fa fa-home fa-fw"></i>首页</a>
+
+  </li>
+        <li class="menu-item menu-item-tags">
+
+    <a href="/tags/" rel="section"><i class="fa fa-tags fa-fw"></i>标签</a>
+
+  </li>
+        <li class="menu-item menu-item-categories">
+
+    <a href="/categories/" rel="section"><i class="fa fa-th fa-fw"></i>分类</a>
+
+  </li>
+        <li class="menu-item menu-item-archives">
+
+    <a href="/archives/" rel="section"><i class="fa fa-archive fa-fw"></i>归档</a>
+
+  </li>
+        <li class="menu-item menu-item-about">
+
+    <a href="/about/" rel="section"><i class="fa fa-user fa-fw"></i>关于</a>
+
+  </li>
+        <li class="menu-item menu-item-links">
+
+    <a href="/links/" rel="section"><i class="fa fa-link fa-fw"></i>links</a>
+
+  </li>
+        <li class="menu-item menu-item-photos">
+
+    <a href="/photos/" rel="section"><i class="fa fa-camera fa-fw"></i>photos</a>
+
+  </li>
+        <li class="menu-item menu-item-rss">
+
+    <a href="/atom.xml" rel="section"><i class="fa fa-rss fa-fw"></i>rss</a>
+
+  </li>
+        <li class="menu-item menu-item-sitemap">
+
+    <a href="/sitemap/" rel="section"><i class="fa fa-sitemap fa-fw"></i>站点地图</a>
+
+  </li>
+        <li class="menu-item menu-item-writing">
+
+    <a href="/write-guide/" rel="section"><i class="fa fa-pen fa-fw"></i>writing</a>
+
+  </li>
+      <li class="menu-item menu-item-search">
+        <a role="button" class="popup-trigger"><i class="fa fa-search fa-fw"></i>搜索
+        </a>
+      </li>
+  </ul>
+</nav>
+
+
+
+  <div class="search-pop-overlay">
+    <div class="popup search-popup">
+        <div class="search-header">
+  <span class="search-icon">
+    <i class="fa fa-search"></i>
+  </span>
+  <div class="search-input-container">
+    <input autocomplete="off" autocapitalize="off"
+           placeholder="搜索..." spellcheck="false"
+           type="search" class="search-input">
+  </div>
+  <span class="popup-btn-close">
+    <i class="fa fa-times-circle"></i>
+  </span>
+</div>
+<div id="search-result">
+  <div id="no-result">
+    <i class="fa fa-spinner fa-pulse fa-5x fa-fw"></i>
+  </div>
+</div>
+
+    </div>
+  </div>
+
+</div>
+    </header>
+
+    
+  <div class="back-to-top">
+    <i class="fa fa-arrow-up"></i>
+    <span>0%</span>
+  </div>
+  <div class="reading-progress-bar"></div>
+
+
+    <main class="main">
+      <div class="main-inner">
+        <div class="content-wrap">
+          
+  
+  
+
+          <div class="content page posts-expand">
+            
+
+    
+    
+    
+    <div class="post-block" lang="zh-CN">
+      <header class="post-header">
+
+<h1 class="post-title" itemprop="name headline">写作指南
+</h1>
+
+<div class="post-meta">
+  
+
+</div>
+
+</header>
+
+      
+      
+      
+      <div class="post-body">
+          <p>本文档说明如何通过 GitHub 网页向本博客投稿。</p>
+<h2 id="前置条件"><a href="#前置条件" class="headerlink" title="前置条件"></a>前置条件</h2><ul>
+<li>一个 GitHub 账号</li>
+<li>仓库的写入权限（<code>wokul4/wokul4.github.io</code>）</li>
+<li>用浏览器打开该仓库</li>
+</ul>
+<h2 id="1-普通文章"><a href="#1-普通文章" class="headerlink" title="1. 普通文章"></a>1. 普通文章</h2><h3 id="1-1-切换到-source-分支"><a href="#1-1-切换到-source-分支" class="headerlink" title="1.1 切换到 source 分支"></a>1.1 切换到 source 分支</h3><p>在仓库首页点击分支下拉菜单，切换到 <code>source</code> 分支。</p>
+<blockquote>
+<p><strong>不要修改 master 分支</strong>。master 由 GitHub Actions 自动构建生成，手动修改会被覆盖。</p>
+</blockquote>
+<h3 id="1-2-创建文件"><a href="#1-2-创建文件" class="headerlink" title="1.2 创建文件"></a>1.2 创建文件</h3><ol>
+<li>进入 <code>source/_posts/</code> 目录</li>
+<li>点击右上角 <strong>Add file</strong> → <strong>Create new file</strong></li>
+<li>文件名填写为 <code>文章标题.md</code>（建议用英文或拼音命名，如 <code>my-new-post.md</code>）</li>
+</ol>
+<h3 id="1-3-Front-Matter"><a href="#1-3-Front-Matter" class="headerlink" title="1.3 Front Matter"></a>1.3 Front Matter</h3><p>在文件内容最上方写入 Front Matter：</p>
+<figure class="highlight yaml"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br></pre></td><td class="code"><pre><span class="line"><span class="meta">---</span></span><br><span class="line"><span class="attr">title:</span> <span class="string">文章标题</span></span><br><span class="line"><span class="attr">date:</span> <span class="number">2026-05-04 20:00:00</span></span><br><span class="line"><span class="attr">tags:</span></span><br><span class="line">  <span class="bullet">-</span> <span class="string">标签1</span></span><br><span class="line">  <span class="bullet">-</span> <span class="string">标签2</span></span><br><span class="line"><span class="attr">categories:</span></span><br><span class="line">  <span class="bullet">-</span> <span class="string">分类名</span></span><br><span class="line"><span class="attr">comments:</span> <span class="literal">true</span></span><br><span class="line"><span class="meta">---</span></span><br></pre></td></tr></table></figure>
+
+<p>然后写上正文内容。</p>
+<h3 id="1-4-提交"><a href="#1-4-提交" class="headerlink" title="1.4 提交"></a>1.4 提交</h3><p>滚动到底部：</p>
+<ul>
+<li>写一句提交信息，如 <code>Add post: 文章标题</code></li>
+<li>选择 <strong>Commit directly to the source branch</strong></li>
+<li>点击 <strong>Commit new file</strong></li>
+</ul>
+<h2 id="2-专题展示文章"><a href="#2-专题展示文章" class="headerlink" title="2. 专题展示文章"></a>2. 专题展示文章</h2><p>专题展示有多个页面，需要在 GitHub 上创建多个文件。</p>
+<h3 id="2-1-主文章"><a href="#2-1-主文章" class="headerlink" title="2.1 主文章"></a>2.1 主文章</h3><p>在 <code>source/_posts/</code> 下创建 Markdown 文件，Front Matter 中设置：</p>
+<figure class="highlight yaml"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br></pre></td><td class="code"><pre><span class="line"><span class="meta">---</span></span><br><span class="line"><span class="attr">title:</span> <span class="string">专题标题</span></span><br><span class="line"><span class="attr">date:</span> <span class="number">2026-05-04 20:00:00</span></span><br><span class="line"><span class="attr">permalink:</span> <span class="string">showcase/专题名/</span></span><br><span class="line"><span class="attr">comments:</span> <span class="literal">true</span></span><br><span class="line"><span class="meta">---</span></span><br></pre></td></tr></table></figure>
+
+<h3 id="2-2-附属页面"><a href="#2-2-附属页面" class="headerlink" title="2.2 附属页面"></a>2.2 附属页面</h3><p>在 <code>source/showcase/专题名/</code> 下创建目录和文件。</p>
+<p>例如 <code>source/showcase/专题名/resources/index.md</code>：</p>
+<figure class="highlight yaml"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br></pre></td><td class="code"><pre><span class="line"><span class="meta">---</span></span><br><span class="line"><span class="attr">title:</span> <span class="string">资源</span> <span class="bullet">-</span> <span class="string">专题标题</span></span><br><span class="line"><span class="attr">date:</span> <span class="number">2026-05-04 20:00:00</span></span><br><span class="line"><span class="attr">permalink:</span> <span class="string">/showcase/专题名/resources/</span></span><br><span class="line"><span class="attr">comments:</span> <span class="literal">true</span></span><br><span class="line"><span class="meta">---</span></span><br></pre></td></tr></table></figure>
+
+<blockquote>
+<p><strong>附属页面不显示在首页</strong>，只有主文章会出现在文章列表。</p>
+</blockquote>
+<h3 id="2-3-Tabs-导航"><a href="#2-3-Tabs-导航" class="headerlink" title="2.3 Tabs 导航"></a>2.3 Tabs 导航</h3><p>主文章中需要包含导航链接：</p>
+<figure class="highlight html"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br></pre></td><td class="code"><pre><span class="line"><span class="tag">&lt;<span class="name">nav</span> <span class="attr">class</span>=<span class="string">&quot;showcase-tabs&quot;</span>&gt;</span></span><br><span class="line">  <span class="tag">&lt;<span class="name">a</span> <span class="attr">href</span>=<span class="string">&quot;/showcase/专题名/&quot;</span> <span class="attr">class</span>=<span class="string">&quot;active&quot;</span>&gt;</span>信息<span class="tag">&lt;/<span class="name">a</span>&gt;</span></span><br><span class="line">  <span class="tag">&lt;<span class="name">a</span> <span class="attr">href</span>=<span class="string">&quot;/showcase/专题名/resources/&quot;</span>&gt;</span>资源<span class="tag">&lt;/<span class="name">a</span>&gt;</span></span><br><span class="line">  <span class="tag">&lt;<span class="name">a</span> <span class="attr">href</span>=<span class="string">&quot;/showcase/专题名/discussion/&quot;</span>&gt;</span>讨论<span class="tag">&lt;/<span class="name">a</span>&gt;</span></span><br><span class="line">  <span class="tag">&lt;<span class="name">a</span> <span class="attr">href</span>=<span class="string">&quot;/showcase/专题名/review/&quot;</span>&gt;</span>评价<span class="tag">&lt;/<span class="name">a</span>&gt;</span></span><br><span class="line"><span class="tag">&lt;/<span class="name">nav</span>&gt;</span></span><br></pre></td></tr></table></figure>
+
+<h2 id="3-图片上传与引用"><a href="#3-图片上传与引用" class="headerlink" title="3. 图片上传与引用"></a>3. 图片上传与引用</h2><h3 id="3-1-上传图片"><a href="#3-1-上传图片" class="headerlink" title="3.1 上传图片"></a>3.1 上传图片</h3><ol>
+<li>进入 <code>source/images/</code> 目录（或子目录，如 <code>source/images/showcase/</code>）</li>
+<li>点击 <strong>Add file</strong> → <strong>Upload files</strong></li>
+<li>选择图片上传</li>
+<li>提交到 source 分支</li>
+</ol>
+<h3 id="3-2-引用图片"><a href="#3-2-引用图片" class="headerlink" title="3.2 引用图片"></a>3.2 引用图片</h3><p>在 Markdown 中：</p>
+<figure class="highlight markdown"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">![<span class="string">图片说明</span>](<span class="link">/images/你的图片文件名.png</span>)</span><br></pre></td></tr></table></figure>
+
+<p>在 HTML 中（推荐用于专题展示）：</p>
+<figure class="highlight html"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line"><span class="tag">&lt;<span class="name">img</span> <span class="attr">src</span>=<span class="string">&quot;/images/你的图片文件名.jpg&quot;</span> <span class="attr">alt</span>=<span class="string">&quot;图片说明&quot;</span> <span class="attr">loading</span>=<span class="string">&quot;lazy&quot;</span>&gt;</span></span><br></pre></td></tr></table></figure>
+
+<blockquote>
+<p>图片路径以 <code>/images/</code> 开头，表示从网站根目录开始。</p>
+</blockquote>
+<h2 id="4-Front-Matter-参考"><a href="#4-Front-Matter-参考" class="headerlink" title="4. Front Matter 参考"></a>4. Front Matter 参考</h2><figure class="highlight yaml"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br></pre></td><td class="code"><pre><span class="line"><span class="meta">---</span></span><br><span class="line"><span class="attr">title:</span>        <span class="string">文章标题（必填）</span></span><br><span class="line"><span class="attr">date:</span>         <span class="string">发布时间（可选，默认文件创建时间）</span></span><br><span class="line"><span class="attr">tags:</span>         <span class="string">标签列表（可选）</span></span><br><span class="line">  <span class="bullet">-</span> <span class="string">标签1</span></span><br><span class="line">  <span class="bullet">-</span> <span class="string">标签2</span></span><br><span class="line"><span class="attr">categories:</span>   <span class="string">分类（可选）</span></span><br><span class="line">  <span class="bullet">-</span> <span class="string">分类名</span></span><br><span class="line"><span class="attr">permalink:</span>    <span class="string">自定义永久链接（可选）</span></span><br><span class="line"><span class="attr">comments:</span>     <span class="literal">true</span> <span class="string">或</span> <span class="literal">false</span><span class="string">（可选，默认</span> <span class="literal">true</span><span class="string">）</span></span><br><span class="line"><span class="meta">---</span></span><br></pre></td></tr></table></figure>
+
+<h2 id="5-提交后"><a href="#5-提交后" class="headerlink" title="5. 提交后"></a>5. 提交后</h2><p>提交到 <code>source</code> 分支后，GitHub Actions 会自动：</p>
+<ol>
+<li>检出 <code>source</code> 分支</li>
+<li>安装依赖</li>
+<li>执行 <code>hexo generate</code> 生成静态文件</li>
+<li>将生成的 <code>public/</code> 目录推送到 <code>master</code> 分支</li>
+<li>GitHub Pages 自动更新</li>
+</ol>
+<p>整个流程通常需要 1-2 分钟。</p>
+<h2 id="6-查看部署状态"><a href="#6-查看部署状态" class="headerlink" title="6. 查看部署状态"></a>6. 查看部署状态</h2><ol>
+<li>打开仓库 <strong>Actions</strong> 标签页</li>
+<li>可以看到名为 <code>Deploy Hexo to GitHub Pages</code> 的工作流</li>
+<li>点击最新的一次运行查看详情</li>
+<li>绿色勾表示部署成功，红色叉表示失败</li>
+</ol>
+<h2 id="7-注意事项"><a href="#7-注意事项" class="headerlink" title="7. 注意事项"></a>7. 注意事项</h2><ul>
+<li><strong>不要修改 master 分支</strong>，所有文件都提交到 source</li>
+<li><strong>不要执行 <code>git push --force</code></strong></li>
+<li>文件名建议使用英文或拼音，避免 URL 编码问题</li>
+<li>图片太大可能影响页面加载速度，建议先压缩</li>
+<li>如果文章未显示，请检查 Front Matter 格式（特别是冒号后面的空格）</li>
+<li>如果部署失败，去 Actions 页面查看具体错误信息</li>
+</ul>
+
+      </div>
+      
+      
+      
+    </div>
+    
+
+    
+    
+    
+
+
+          </div>
+          
+
+<script>
+  window.addEventListener('tabs:register', () => {
+    let { activeClass } = CONFIG.comments;
+    if (CONFIG.comments.storage) {
+      activeClass = localStorage.getItem('comments_active') || activeClass;
+    }
+    if (activeClass) {
+      let activeTab = document.querySelector(`a[href="#comment-${activeClass}"]`);
+      if (activeTab) {
+        activeTab.click();
+      }
+    }
+  });
+  if (CONFIG.comments.storage) {
+    window.addEventListener('tabs:click', event => {
+      if (!event.target.matches('.tabs-comment .tab-content .tab-pane')) return;
+      let commentClass = event.target.classList[1];
+      localStorage.setItem('comments_active', commentClass);
+    });
+  }
+</script>
+
+        </div>
+          
+  
+  <div class="toggle sidebar-toggle">
+    <span class="toggle-line toggle-line-first"></span>
+    <span class="toggle-line toggle-line-middle"></span>
+    <span class="toggle-line toggle-line-last"></span>
+  </div>
+
+  <aside class="sidebar">
+    <div class="sidebar-inner">
+
+      <ul class="sidebar-nav motion-element">
+        <li class="sidebar-nav-toc">
+          文章目录
+        </li>
+        <li class="sidebar-nav-overview">
+          站点概览
+        </li>
+      </ul>
+
+      <!--noindex-->
+      <div class="post-toc-wrap sidebar-panel">
+          <div class="post-toc motion-element"><ol class="nav"><li class="nav-item nav-level-2"><a class="nav-link" href="#%E5%89%8D%E7%BD%AE%E6%9D%A1%E4%BB%B6"><span class="nav-number">1.</span> <span class="nav-text">前置条件</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#1-%E6%99%AE%E9%80%9A%E6%96%87%E7%AB%A0"><span class="nav-number">2.</span> <span class="nav-text">1. 普通文章</span></a><ol class="nav-child"><li class="nav-item nav-level-3"><a class="nav-link" href="#1-1-%E5%88%87%E6%8D%A2%E5%88%B0-source-%E5%88%86%E6%94%AF"><span class="nav-number">2.1.</span> <span class="nav-text">1.1 切换到 source 分支</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#1-2-%E5%88%9B%E5%BB%BA%E6%96%87%E4%BB%B6"><span class="nav-number">2.2.</span> <span class="nav-text">1.2 创建文件</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#1-3-Front-Matter"><span class="nav-number">2.3.</span> <span class="nav-text">1.3 Front Matter</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#1-4-%E6%8F%90%E4%BA%A4"><span class="nav-number">2.4.</span> <span class="nav-text">1.4 提交</span></a></li></ol></li><li class="nav-item nav-level-2"><a class="nav-link" href="#2-%E4%B8%93%E9%A2%98%E5%B1%95%E7%A4%BA%E6%96%87%E7%AB%A0"><span class="nav-number">3.</span> <span class="nav-text">2. 专题展示文章</span></a><ol class="nav-child"><li class="nav-item nav-level-3"><a class="nav-link" href="#2-1-%E4%B8%BB%E6%96%87%E7%AB%A0"><span class="nav-number">3.1.</span> <span class="nav-text">2.1 主文章</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#2-2-%E9%99%84%E5%B1%9E%E9%A1%B5%E9%9D%A2"><span class="nav-number">3.2.</span> <span class="nav-text">2.2 附属页面</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#2-3-Tabs-%E5%AF%BC%E8%88%AA"><span class="nav-number">3.3.</span> <span class="nav-text">2.3 Tabs 导航</span></a></li></ol></li><li class="nav-item nav-level-2"><a class="nav-link" href="#3-%E5%9B%BE%E7%89%87%E4%B8%8A%E4%BC%A0%E4%B8%8E%E5%BC%95%E7%94%A8"><span class="nav-number">4.</span> <span class="nav-text">3. 图片上传与引用</span></a><ol class="nav-child"><li class="nav-item nav-level-3"><a class="nav-link" href="#3-1-%E4%B8%8A%E4%BC%A0%E5%9B%BE%E7%89%87"><span class="nav-number">4.1.</span> <span class="nav-text">3.1 上传图片</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#3-2-%E5%BC%95%E7%94%A8%E5%9B%BE%E7%89%87"><span class="nav-number">4.2.</span> <span class="nav-text">3.2 引用图片</span></a></li></ol></li><li class="nav-item nav-level-2"><a class="nav-link" href="#4-Front-Matter-%E5%8F%82%E8%80%83"><span class="nav-number">5.</span> <span class="nav-text">4. Front Matter 参考</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#5-%E6%8F%90%E4%BA%A4%E5%90%8E"><span class="nav-number">6.</span> <span class="nav-text">5. 提交后</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#6-%E6%9F%A5%E7%9C%8B%E9%83%A8%E7%BD%B2%E7%8A%B6%E6%80%81"><span class="nav-number">7.</span> <span class="nav-text">6. 查看部署状态</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#7-%E6%B3%A8%E6%84%8F%E4%BA%8B%E9%A1%B9"><span class="nav-number">8.</span> <span class="nav-text">7. 注意事项</span></a></li></ol></div>
+      </div>
+      <!--/noindex-->
+
+      <div class="site-overview-wrap sidebar-panel">
+        <div class="site-author motion-element" itemprop="author" itemscope itemtype="http://schema.org/Person">
+  <p class="site-author-name" itemprop="name">wokul</p>
+  <div class="site-description" itemprop="description">wokul 的个人博客，记录技术与生活</div>
+</div>
+<div class="site-state-wrap motion-element">
+  <nav class="site-state">
+      <div class="site-state-item site-state-posts">
+          <a href="/archives/">
+        
+          <span class="site-state-item-count">9</span>
+          <span class="site-state-item-name">日志</span>
+        </a>
+      </div>
+      <div class="site-state-item site-state-categories">
+            <a href="/categories/">
+          
+        <span class="site-state-item-count">3</span>
+        <span class="site-state-item-name">分类</span></a>
+      </div>
+      <div class="site-state-item site-state-tags">
+            <a href="/tags/">
+          
+        <span class="site-state-item-count">29</span>
+        <span class="site-state-item-name">标签</span></a>
+      </div>
+  </nav>
+</div>
+
+
+
+      </div>
+
+    </div>
+  </aside>
+  <div id="sidebar-dimmer"></div>
+
+
+      </div>
+    </main>
+
+    <footer class="footer">
+      <div class="footer-inner">
+        
+
+        
+
+<div class="copyright">
+  
+  &copy; 
+  <span itemprop="copyrightYear">2027</span>
+  <span class="with-love">
+    <i class="fa fa-heart"></i>
+  </span>
+  <span class="author" itemprop="copyrightHolder">wokul</span>
+</div>
+
+<!--
+  <div class="powered-by">由 <a href="https://hexo.io/" class="theme-link" rel="noopener" target="_blank">Hexo</a> & <a href="https://muse.theme-next.org/" class="theme-link" rel="noopener" target="_blank">NexT.Muse</a> 强力驱动
+  </div>
+-->
+
+        
+<div class="busuanzi-count">
+  <script async src="https://busuanzi.ibruce.info/busuanzi/2.3/busuanzi.pure.mini.js"></script>
+    <span class="post-meta-item" id="busuanzi_container_site_uv" style="display: none;">
+      <span class="post-meta-item-icon">
+        <i class="fa fa-user"></i>
+      </span>
+      <span class="site-uv" title="总访客量">
+        <span id="busuanzi_value_site_uv"></span>
+      </span>
+    </span>
+    <span class="post-meta-divider">|</span>
+    <span class="post-meta-item" id="busuanzi_container_site_pv" style="display: none;">
+      <span class="post-meta-item-icon">
+        <i class="fa fa-eye"></i>
+      </span>
+      <span class="site-pv" title="总访问量">
+        <span id="busuanzi_value_site_pv"></span>
+      </span>
+    </span>
+</div>
+
+
+
+
+
+
+
+
+      </div>
+    </footer>
+  </div>
+
+  
+  <script src="/lib/anime.min.js"></script>
+  <script src="//cdn.jsdelivr.net/npm/medium-zoom@1/dist/medium-zoom.min.js"></script>
+  <script src="//cdn.jsdelivr.net/npm/lozad@1/dist/lozad.min.js"></script>
+  <script src="/lib/velocity/velocity.min.js"></script>
+  <script src="/lib/velocity/velocity.ui.min.js"></script>
+
+<script src="/js/utils.js"></script>
+
+<script src="/js/motion.js"></script>
+
+
+<script src="/js/schemes/muse.js"></script>
+
+
+<script src="/js/next-boot.js"></script>
+
+
+
+
+  
+
+
+
+
+  
+<script src="/js/local-search.js"></script>
+
+
+
+
+
+
+
+
+
+
+
+
+
+  
+
+  
+<script src="https://cdn.jsdelivr.net/npm/aplayer/dist/APlayer.min.js"></script>
+<div id="aplayer-container"></div>
+<script>
+(function() {
+  function init(localData) {
+    if (typeof APlayer === 'undefined') {
+      return setTimeout(function() { init(localData); }, 500);
+    }
+    try {
+      new APlayer({
+        container: document.getElementById('aplayer-container'),
+        fixed: true,
+        mini: true,
+        autoplay: false,
+        loop: 'all',
+        order: 'list',
+        preload: 'auto',
+        volume: 0.7,
+        mutex: true,
+        listFolded: true,
+        theme: '#b7daff',
+        audio: localData || []
+      });
+      moveToRight();
+    } catch(e) {
+      console.error('APlayer:', e);
+    }
+  }
+
+  function moveToRight() {
+    // 等待 APlayer 渲染完成，将播放器定位到右下角
+    var t = setInterval(function() {
+      var el = document.querySelector('.aplayer-fixed');
+      if (el) {
+        el.style.setProperty('left', 'auto', 'important');
+        el.style.setProperty('right', '0', 'important');
+      }
+      var body = document.querySelector('.aplayer-fixed .aplayer-body');
+      if (body) {
+        body.style.setProperty('left', 'auto', 'important');
+        body.style.setProperty('right', '0', 'important');
+      }
+    }, 100);
+    setTimeout(function() { clearInterval(t); }, 5000);
+  }
+
+  // ---- 数据加载 ----
+  fetch('/music/playlist.json')
+    .then(function(r) { return r.json(); })
+    .then(function(data) {
+      if (data && data.length > 0) { init(data); }
+      else { throw new Error('empty'); }
+    })
+    .catch(function() {
+      var url = 'https://api.injahow.cn/meting/?server=netease&type=playlist&id=4892707946';
+      fetch(url)
+        .then(function(r) { return r.json(); })
+        .then(function(d) {
+          if (d && d.length > 0) {
+            init(d.map(function(s) {
+              var id = s.url.split('id=').pop();
+              return { name: s.name, artist: s.artist, url: 'https://api.injahow.cn/meting/?server=netease&type=url&id=' + id + '&br=999000', cover: s.pic, lrc: s.lrc };
+            }));
+          }
+        })
+        .catch(function() {
+          init([{ name: 'Flamo', artist: 'Sample', url: '/music/Flamo.mp3', cover: '/images/星之终途 (6).jpg' }]);
+        });
+    });
+})();
+</script>
+
+<!-- Giscus 评论系统 -->
+
+
+<!-- 横幅右上角 "更多" 下拉菜单 -->
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+  if (document.getElementById('nav-more-ready')) return;
+
+  var menu = document.getElementById('menu');
+  if (!menu) return;
+
+  // 找到低频菜单项
+  var moveItems = ['about', 'links', 'photos', 'rss', 'sitemap', 'writing'];
+  var itemsToMove = [];
+  moveItems.forEach(function(name) {
+    var el = menu.querySelector('.menu-item-' + name);
+    if (el) itemsToMove.push(el);
+  });
+  if (itemsToMove.length === 0) return;
+
+  // 从菜单中移除
+  itemsToMove.forEach(function(el) { el.parentNode.removeChild(el); });
+
+  // 找到横幅容器
+  var banner = document.querySelector('.site-brand-container') ||
+               document.querySelector('.header-inner') ||
+               document.querySelector('.header');
+  if (!banner) return;
+
+  // 构建 "更多" 按钮
+  var navMore = document.createElement('div');
+  navMore.id = 'nav-more-ready';
+  navMore.className = 'nav-more';
+
+  var toggle = document.createElement('span');
+  toggle.className = 'nav-more-toggle';
+  toggle.innerHTML = '更多<span class="arrow">&#9660;</span>';
+
+  var dropdown = document.createElement('ul');
+  dropdown.className = 'nav-more-menu';
+
+  itemsToMove.forEach(function(el) { dropdown.appendChild(el); });
+
+  navMore.appendChild(toggle);
+  navMore.appendChild(dropdown);
+  banner.appendChild(navMore);
+
+  // 展开/收起
+  toggle.addEventListener('click', function(e) {
+    e.stopPropagation();
+    navMore.classList.toggle('is-open');
+    toggle.classList.toggle('is-open');
+  });
+
+  // 点击外部关闭
+  document.addEventListener('click', function(e) {
+    if (!navMore.contains(e.target)) {
+      navMore.classList.remove('is-open');
+      toggle.classList.remove('is-open');
+    }
+  });
+});
+</script>
+
+<!-- 背景切换器 -->
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+  if (document.querySelector('.bg-switcher')) return;
+
+  var STORAGE_KEY = 'site-background';
+
+  var bak = '/images/backgrounds/';
+  var backgrounds = [
+    { name: '默认', value: 'default', url: '/images/星之终途 (6).jpg' },
+    { name: '背景 1', value: 'bg-1', url: bak + 'bg-1.jpg' },
+    { name: '背景 2', value: 'bg-2', url: bak + '虚之少女 (2).png' },
+    { name: '背景 3', value: 'bg-3', url: bak + '天使☆骚骚 RE-BOOT！.jpg' },
+    { name: '背景 4', value: 'bg-4', url: bak + '妹的圣域加奈.jpg' },
+    { name: '背景 5', value: 'bg-5', url: bak + '与恋爱初次见面蓝泽紫 (2).jpg' },
+    { name: '背景 6', value: 'bg-6', url: bak + '星之终途 (1).jpg' },
+    { name: '背景 7', value: 'bg-7', url: bak + '星之终途 (4).jpg' },
+    { name: '背景 8', value: 'bg-8', url: bak + '流星世界演绎者雪纺・迈克杜格尔 (4).jpg' },
+    { name: '背景 9', value: 'bg-9', url: bak + '恋狱～月狂病FHD (17).jpg' }
+  ];
+
+  function getStorage() {
+    try { return localStorage.getItem(STORAGE_KEY); } catch (e) { return null; }
+  }
+
+  function setStorage(val) {
+    try { localStorage.setItem(STORAGE_KEY, val); } catch (e) {}
+  }
+
+  function findBg(val) {
+    for (var i = 0; i < backgrounds.length; i++) {
+      if (backgrounds[i].value === val) return backgrounds[i];
+    }
+    return backgrounds[0];
+  }
+
+  function applyBg(value) {
+    var bg = findBg(value);
+    document.documentElement.style.setProperty('--site-bg-image', "url('" + bg.url + "')");
+    var opts = document.querySelectorAll('.bg-switcher-option');
+    for (var i = 0; i < opts.length; i++) {
+      opts[i].classList.toggle('is-active', opts[i].getAttribute('data-bg') === bg.value);
+    }
+    setStorage(bg.value);
+  }
+
+  var switcher = document.createElement('div');
+  switcher.className = 'bg-switcher';
+
+  var toggle = document.createElement('button');
+  toggle.className = 'bg-switcher-toggle';
+  toggle.type = 'button';
+  toggle.textContent = '背景';
+
+  var panel = document.createElement('div');
+  panel.className = 'bg-switcher-panel';
+
+  for (var i = 0; i < backgrounds.length; i++) {
+    (function(bg) {
+      var opt = document.createElement('button');
+      opt.className = 'bg-switcher-option';
+      opt.type = 'button';
+      opt.setAttribute('data-bg', bg.value);
+      opt.textContent = bg.name;
+      opt.addEventListener('click', function () {
+        applyBg(bg.value);
+        switcher.classList.remove('is-open');
+      });
+      panel.appendChild(opt);
+    })(backgrounds[i]);
+  }
+
+  toggle.addEventListener('click', function (e) {
+    e.stopPropagation();
+    switcher.classList.toggle('is-open');
+  });
+
+  switcher.addEventListener('click', function (e) { e.stopPropagation(); });
+
+  document.addEventListener('click', function () {
+    switcher.classList.remove('is-open');
+  });
+
+  switcher.appendChild(toggle);
+  switcher.appendChild(panel);
+  document.body.appendChild(switcher);
+
+  applyBg(getStorage() || 'default');
+});
+</script>
+
+</body>
+</html>

@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://wokul4.github.io/sitemap.xml

@@ -1,0 +1,1048 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=2">
+<meta name="theme-color" content="#222">
+<meta name="generator" content="Hexo 7.3.0">
+  <link rel="apple-touch-icon" sizes="180x180" href="/images/apple-touch-icon-next.png">
+  <link rel="icon" type="image/png" sizes="32x32" href="/images/favicon-32x32-next.png">
+  <link rel="icon" type="image/png" sizes="16x16" href="/images/favicon-16x16-next.png">
+  <link rel="mask-icon" href="/images/logo.svg" color="#222">
+
+<link rel="stylesheet" href="/css/main.css">
+
+
+<link rel="stylesheet" href="/lib/font-awesome/css/all.min.css">
+
+<script id="hexo-configurations">
+    var NexT = window.NexT || {};
+    var CONFIG = {"hostname":"wokul4.github.io","root":"/","scheme":"Muse","version":"7.8.0","exturl":false,"sidebar":{"position":"left","display":"post","padding":18,"offset":12,"onmobile":false},"copycode":{"enable":true,"show_result":true,"style":"flat"},"back2top":{"enable":true,"sidebar":false,"scrollpercent":false},"bookmark":{"enable":false,"color":"#222","save":"auto"},"fancybox":false,"mediumzoom":true,"lazyload":true,"pangu":false,"comments":{"style":"tabs","active":null,"storage":true,"lazyload":false,"nav":null},"algolia":{"hits":{"per_page":10},"labels":{"input_placeholder":"Search for Posts","hits_empty":"We didn't find any results for the search: ${query}","hits_stats":"${hits} results found in ${time} ms"}},"localsearch":{"enable":true,"trigger":"auto","top_n_per_article":1,"unescape":false,"preload":true},"motion":{"enable":true,"async":false,"transition":{"post_block":"fadeIn","post_header":"slideDownIn","post_body":"slideDownIn","coll_header":"slideLeftIn","sidebar":"slideUpIn"}},"path":"search.xml"};
+  </script>
+
+  <meta name="description" content="记录在 Ubuntu 22.04 上安装 Jitsi Meet、配置主机名、证书、防火墙和 Let&#39;s Encrypt 的过程。">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Ubuntu 22.04 安装 Jitsi Meet">
+<meta property="og:url" content="https://wokul4.github.io/2026/05/04/Ubuntu-22-04-%E5%AE%89%E8%A3%85-Jitsi-Meet/index.html">
+<meta property="og:site_name" content="wokul的小站">
+<meta property="og:description" content="记录在 Ubuntu 22.04 上安装 Jitsi Meet、配置主机名、证书、防火墙和 Let&#39;s Encrypt 的过程。">
+<meta property="og:locale" content="zh_CN">
+<meta property="article:published_time" content="2026-05-04T14:00:00.000Z">
+<meta property="article:modified_time" content="2027-01-01T17:08:00.017Z">
+<meta property="article:author" content="wokul">
+<meta property="article:tag" content="Ubuntu">
+<meta property="article:tag" content="Jitsi Meet">
+<meta property="article:tag" content="WebRTC">
+<meta property="article:tag" content="视频会议">
+<meta name="twitter:card" content="summary">
+
+<link rel="canonical" href="https://wokul4.github.io/2026/05/04/Ubuntu-22-04-%E5%AE%89%E8%A3%85-Jitsi-Meet/">
+
+
+<script id="page-configurations">
+  // https://hexo.io/docs/variables.html
+  CONFIG.page = {
+    sidebar: "",
+    isHome : false,
+    isPost : true,
+    lang   : 'zh-CN'
+  };
+</script>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/aplayer/dist/APlayer.min.css">
+<link rel="manifest" href="/manifest.json">
+<meta name="theme-color" content="#222222">
+
+  <title>Ubuntu 22.04 安装 Jitsi Meet | wokul的小站</title>
+  
+
+
+
+
+
+
+  <noscript>
+  <style>
+  .use-motion .brand,
+  .use-motion .menu-item,
+  .sidebar-inner,
+  .use-motion .post-block,
+  .use-motion .pagination,
+  .use-motion .comments,
+  .use-motion .post-header,
+  .use-motion .post-body,
+  .use-motion .collection-header { opacity: initial; }
+
+  .use-motion .site-title,
+  .use-motion .site-subtitle {
+    opacity: initial;
+    top: initial;
+  }
+
+  .use-motion .logo-line-before i { left: initial; }
+  .use-motion .logo-line-after i { right: initial; }
+  </style>
+</noscript>
+
+<link rel="alternate" href="/atom.xml" title="wokul的小站" type="application/atom+xml">
+</head>
+
+<body itemscope itemtype="http://schema.org/WebPage">
+  <div class="container use-motion">
+    <div class="headband"></div>
+
+    <header class="header" itemscope itemtype="http://schema.org/WPHeader">
+      <div class="header-inner"><div class="site-brand-container">
+  <div class="site-nav-toggle">
+    <div class="toggle" aria-label="切换导航栏">
+      <span class="toggle-line toggle-line-first"></span>
+      <span class="toggle-line toggle-line-middle"></span>
+      <span class="toggle-line toggle-line-last"></span>
+    </div>
+  </div>
+
+  <div class="site-meta">
+
+    <a href="/" class="brand" rel="start">
+      <span class="logo-line-before"><i></i></span>
+      <h1 class="site-title">wokul的小站</h1>
+      <span class="logo-line-after"><i></i></span>
+    </a>
+      <p class="site-subtitle" itemprop="description">记录与分享</p>
+  </div>
+
+  <div class="site-nav-right">
+    <div class="toggle popup-trigger">
+        <i class="fa fa-search fa-fw fa-lg"></i>
+    </div>
+  </div>
+</div>
+
+
+
+
+<nav class="site-nav">
+  <ul id="menu" class="main-menu menu">
+        <li class="menu-item menu-item-home">
+
+    <a href="/" rel="section"><i class="fa fa-home fa-fw"></i>首页</a>
+
+  </li>
+        <li class="menu-item menu-item-tags">
+
+    <a href="/tags/" rel="section"><i class="fa fa-tags fa-fw"></i>标签</a>
+
+  </li>
+        <li class="menu-item menu-item-categories">
+
+    <a href="/categories/" rel="section"><i class="fa fa-th fa-fw"></i>分类</a>
+
+  </li>
+        <li class="menu-item menu-item-archives">
+
+    <a href="/archives/" rel="section"><i class="fa fa-archive fa-fw"></i>归档</a>
+
+  </li>
+        <li class="menu-item menu-item-about">
+
+    <a href="/about/" rel="section"><i class="fa fa-user fa-fw"></i>关于</a>
+
+  </li>
+        <li class="menu-item menu-item-links">
+
+    <a href="/links/" rel="section"><i class="fa fa-link fa-fw"></i>links</a>
+
+  </li>
+        <li class="menu-item menu-item-photos">
+
+    <a href="/photos/" rel="section"><i class="fa fa-camera fa-fw"></i>photos</a>
+
+  </li>
+        <li class="menu-item menu-item-rss">
+
+    <a href="/atom.xml" rel="section"><i class="fa fa-rss fa-fw"></i>rss</a>
+
+  </li>
+        <li class="menu-item menu-item-sitemap">
+
+    <a href="/sitemap/" rel="section"><i class="fa fa-sitemap fa-fw"></i>站点地图</a>
+
+  </li>
+        <li class="menu-item menu-item-writing">
+
+    <a href="/write-guide/" rel="section"><i class="fa fa-pen fa-fw"></i>writing</a>
+
+  </li>
+      <li class="menu-item menu-item-search">
+        <a role="button" class="popup-trigger"><i class="fa fa-search fa-fw"></i>搜索
+        </a>
+      </li>
+  </ul>
+</nav>
+
+
+
+  <div class="search-pop-overlay">
+    <div class="popup search-popup">
+        <div class="search-header">
+  <span class="search-icon">
+    <i class="fa fa-search"></i>
+  </span>
+  <div class="search-input-container">
+    <input autocomplete="off" autocapitalize="off"
+           placeholder="搜索..." spellcheck="false"
+           type="search" class="search-input">
+  </div>
+  <span class="popup-btn-close">
+    <i class="fa fa-times-circle"></i>
+  </span>
+</div>
+<div id="search-result">
+  <div id="no-result">
+    <i class="fa fa-spinner fa-pulse fa-5x fa-fw"></i>
+  </div>
+</div>
+
+    </div>
+  </div>
+
+</div>
+    </header>
+
+    
+  <div class="back-to-top">
+    <i class="fa fa-arrow-up"></i>
+    <span>0%</span>
+  </div>
+  <div class="reading-progress-bar"></div>
+
+
+    <main class="main">
+      <div class="main-inner">
+        <div class="content-wrap">
+          
+
+          <div class="content post posts-expand">
+            
+
+    
+  
+  
+  <article itemscope itemtype="http://schema.org/Article" class="post-block" lang="zh-CN">
+    <link itemprop="mainEntityOfPage" href="https://wokul4.github.io/2026/05/04/Ubuntu-22-04-%E5%AE%89%E8%A3%85-Jitsi-Meet/">
+
+    <span hidden itemprop="author" itemscope itemtype="http://schema.org/Person">
+      <meta itemprop="image" content="/images/avatar.gif">
+      <meta itemprop="name" content="wokul">
+      <meta itemprop="description" content="wokul 的个人博客，记录技术与生活">
+    </span>
+
+    <span hidden itemprop="publisher" itemscope itemtype="http://schema.org/Organization">
+      <meta itemprop="name" content="wokul的小站">
+    </span>
+      <header class="post-header">
+        <h1 class="post-title" itemprop="name headline">
+          Ubuntu 22.04 安装 Jitsi Meet
+        </h1>
+
+        <div class="post-meta">
+            <span class="post-meta-item">
+              <span class="post-meta-item-icon">
+                <i class="far fa-calendar"></i>
+              </span>
+              <span class="post-meta-item-text">发表于</span>
+
+              <time title="创建时间：2026-05-04 22:00:00" itemprop="dateCreated datePublished" datetime="2026-05-04T22:00:00+08:00">2026-05-04</time>
+            </span>
+              <span class="post-meta-item">
+                <span class="post-meta-item-icon">
+                  <i class="far fa-calendar-check"></i>
+                </span>
+                <span class="post-meta-item-text">更新于</span>
+                <time title="修改时间：2027-01-02 01:08:00" itemprop="dateModified" datetime="2027-01-02T01:08:00+08:00">2027-01-02</time>
+              </span>
+            <span class="post-meta-item">
+              <span class="post-meta-item-icon">
+                <i class="far fa-folder"></i>
+              </span>
+              <span class="post-meta-item-text">分类于</span>
+                <span itemprop="about" itemscope itemtype="http://schema.org/Thing">
+                  <a href="/categories/%E6%8A%80%E6%9C%AF%E6%96%87%E6%A1%A3/" itemprop="url" rel="index"><span itemprop="name">技术文档</span></a>
+                </span>
+            </span>
+
+          
+            <span class="post-meta-item" title="阅读次数" id="busuanzi_container_page_pv" style="display: none;">
+              <span class="post-meta-item-icon">
+                <i class="fa fa-eye"></i>
+              </span>
+              <span class="post-meta-item-text">阅读次数：</span>
+              <span id="busuanzi_value_page_pv"></span>
+            </span>
+            <div class="post-description">记录在 Ubuntu 22.04 上安装 Jitsi Meet、配置主机名、证书、防火墙和 Let's Encrypt 的过程。</div>
+
+        </div>
+      </header>
+
+    
+    
+    
+    <div class="post-body" style="">
+
+      
+        <div class="showcase-post-layout diary-showcase-layout">
+
+<section class="showcase-card diary-card" style="background: linear-gradient(rgba(255,255,255,.9), rgba(255,255,255,.9)), url('/images/backgrounds/在月之彼岸邂逅圣衣良.jpg') no-repeat center center; background-size: cover;">
+
+<p class="showcase-quote">"记录一次 Ubuntu 22.04 上部署 Jitsi Meet 视频会议服务的过程。"</p>
+
+<p>这篇文章记录在 Ubuntu 22.04 上安装 Jitsi Meet 的过程，包括系统准备、添加 Jitsi 仓库、安装 Jitsi Meet、填写主机名、选择 SSL 证书方式、防火墙配置，以及后续替换为 Let’s Encrypt 证书的操作。</p>
+</section>
+
+</div>
+
+<span id="more"></span>
+
+<h2 id="一、环境说明"><a href="#一、环境说明" class="headerlink" title="一、环境说明"></a>一、环境说明</h2><p>本次部署环境：</p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br></pre></td><td class="code"><pre><span class="line">系统：Ubuntu 22.04</span><br><span class="line">服务：Jitsi Meet</span><br><span class="line">用途：自建视频会议服务</span><br><span class="line">测试 IP：192.168.126.130</span><br><span class="line">生产域名示例：meet.example.com</span><br></pre></td></tr></table></figure>
+
+<p>Jitsi Meet 官方文档说明，Debian 11 或更新版本、Ubuntu 22.04 或更新版本在快速安装支持范围内。安装过程中需要使用 <code>sudo</code> 或 root 权限。</p>
+<p>如果只是本地测试，可以直接使用服务器 IP，例如：</p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">192.168.126.130</span><br></pre></td></tr></table></figure>
+
+<p>如果是正式部署，建议使用域名，例如：</p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">meet.example.com</span><br></pre></td></tr></table></figure>
+
+<hr>
+<h2 id="二、部署前准备"><a href="#二、部署前准备" class="headerlink" title="二、部署前准备"></a>二、部署前准备</h2><h3 id="1-更新系统"><a href="#1-更新系统" class="headerlink" title="1. 更新系统"></a>1. 更新系统</h3><figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line"><span class="built_in">sudo</span> apt update &amp;&amp; <span class="built_in">sudo</span> apt upgrade -y</span><br></pre></td></tr></table></figure>
+
+<h3 id="2-安装基础工具"><a href="#2-安装基础工具" class="headerlink" title="2. 安装基础工具"></a>2. 安装基础工具</h3><figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line"><span class="built_in">sudo</span> apt install -y wget curl gnupg2 apt-transport-https software-properties-common</span><br></pre></td></tr></table></figure>
+
+<h3 id="3-启用-universe-仓库"><a href="#3-启用-universe-仓库" class="headerlink" title="3. 启用 universe 仓库"></a>3. 启用 universe 仓库</h3><p>Jitsi 官方文档提到，在 Ubuntu 上需要确保 <code>universe</code> 仓库可用。</p>
+<figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><span class="line"><span class="built_in">sudo</span> add-apt-repository universe -y</span><br><span class="line"><span class="built_in">sudo</span> apt update</span><br></pre></td></tr></table></figure>
+
+<hr>
+<h2 id="三、设置主机名"><a href="#三、设置主机名" class="headerlink" title="三、设置主机名"></a>三、设置主机名</h2><p>如果是生产环境，建议先设置服务器主机名。</p>
+<p>例如域名是：</p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">meet.example.com</span><br></pre></td></tr></table></figure>
+
+<p>设置 hostname：</p>
+<figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line"><span class="built_in">sudo</span> hostnamectl set-hostname meet.example.com</span><br></pre></td></tr></table></figure>
+
+<p>编辑 hosts 文件：</p>
+<figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line"><span class="built_in">sudo</span> nano /etc/hosts</span><br></pre></td></tr></table></figure>
+
+<p>加入类似内容：</p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><span class="line">127.0.0.1 localhost</span><br><span class="line">192.168.126.130 meet.example.com</span><br></pre></td></tr></table></figure>
+
+<p>如果你只是本地测试，也可以直接使用 IP，不一定要设置域名。</p>
+<p>测试 hostname：</p>
+<figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">hostname</span><br></pre></td></tr></table></figure>
+
+<hr>
+<h2 id="四、添加-Jitsi-软件仓库"><a href="#四、添加-Jitsi-软件仓库" class="headerlink" title="四、添加 Jitsi 软件仓库"></a>四、添加 Jitsi 软件仓库</h2><h3 id="1-添加-Jitsi-GPG-key"><a href="#1-添加-Jitsi-GPG-key" class="headerlink" title="1. 添加 Jitsi GPG key"></a>1. 添加 Jitsi GPG key</h3><p>Jitsi 官方仓库说明推荐把 key 转成 keyring 文件，然后通过 <code>signed-by</code> 引用。</p>
+<figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">curl https://download.jitsi.org/jitsi-key.gpg.key | <span class="built_in">sudo</span> sh -c <span class="string">&#x27;gpg --dearmor &gt; /usr/share/keyrings/jitsi-keyring.gpg&#x27;</span></span><br></pre></td></tr></table></figure>
+
+<h3 id="2-添加-Jitsi-APT-仓库"><a href="#2-添加-Jitsi-APT-仓库" class="headerlink" title="2. 添加 Jitsi APT 仓库"></a>2. 添加 Jitsi APT 仓库</h3><figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line"><span class="built_in">echo</span> <span class="string">&#x27;deb [signed-by=/usr/share/keyrings/jitsi-keyring.gpg] https://download.jitsi.org stable/&#x27;</span> | <span class="built_in">sudo</span> <span class="built_in">tee</span> /etc/apt/sources.list.d/jitsi-stable.list &gt; /dev/null</span><br></pre></td></tr></table></figure>
+
+<h3 id="3-更新软件源"><a href="#3-更新软件源" class="headerlink" title="3. 更新软件源"></a>3. 更新软件源</h3><figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line"><span class="built_in">sudo</span> apt update</span><br></pre></td></tr></table></figure>
+
+<hr>
+<h2 id="五、配置防火墙"><a href="#五、配置防火墙" class="headerlink" title="五、配置防火墙"></a>五、配置防火墙</h2><p>如果服务器启用了 UFW，需要放行 Jitsi Meet 使用的端口。</p>
+<p>Jitsi 官方文档列出的常用端口包括：<code>80/tcp</code>、<code>443/tcp</code>、<code>10000/udp</code>、<code>22/tcp</code>，以及可选的 <code>3478/udp</code> 和 <code>5349/tcp</code>。</p>
+<figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br></pre></td><td class="code"><pre><span class="line"><span class="built_in">sudo</span> ufw allow 80/tcp</span><br><span class="line"><span class="built_in">sudo</span> ufw allow 443/tcp</span><br><span class="line"><span class="built_in">sudo</span> ufw allow 10000/udp</span><br><span class="line"><span class="built_in">sudo</span> ufw allow 22/tcp</span><br><span class="line"><span class="built_in">sudo</span> ufw allow 3478/udp</span><br><span class="line"><span class="built_in">sudo</span> ufw allow 5349/tcp</span><br></pre></td></tr></table></figure>
+
+<p>启用 UFW：</p>
+<figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line"><span class="built_in">sudo</span> ufw <span class="built_in">enable</span></span><br></pre></td></tr></table></figure>
+
+<p>查看防火墙状态：</p>
+<figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line"><span class="built_in">sudo</span> ufw status verbose</span><br></pre></td></tr></table></figure>
+
+<p>如果你是在虚拟机或内网测试，云厂商安全组、防火墙和路由器端口转发也要对应放行。</p>
+<hr>
+<h2 id="六、安装-Jitsi-Meet"><a href="#六、安装-Jitsi-Meet" class="headerlink" title="六、安装 Jitsi Meet"></a>六、安装 Jitsi Meet</h2><p>安装 Jitsi Meet：</p>
+<figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line"><span class="built_in">sudo</span> apt install -y jitsi-meet</span><br></pre></td></tr></table></figure>
+
+<p>Jitsi 官方说明，安装时会提示输入 Jitsi Meet 实例的 hostname；如果有域名，建议输入完整域名，如果是静态 IP 测试，也可以输入机器 IP。</p>
+<hr>
+<h2 id="七、安装时的主机名填写"><a href="#七、安装时的主机名填写" class="headerlink" title="七、安装时的主机名填写"></a>七、安装时的主机名填写</h2><p>安装过程中会出现提示：</p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">Enter the hostname of the Jitsi Meet instance (e.g., meet.example.com):</span><br></pre></td></tr></table></figure>
+
+<h3 id="本地测试"><a href="#本地测试" class="headerlink" title="本地测试"></a>本地测试</h3><p>如果没有域名，可以直接输入服务器 IP：</p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">192.168.126.130</span><br></pre></td></tr></table></figure>
+
+<p>注意：</p>
+<ul>
+<li>使用 IP 可以用于本地测试；</li>
+<li>使用 IP + 自签名证书时，浏览器会提示不安全；</li>
+<li>部分浏览器功能可能受 HTTPS 信任状态影响；</li>
+<li>手机 App 通常更依赖可信证书，自签名证书可能导致连接失败。</li>
+</ul>
+<h3 id="生产环境"><a href="#生产环境" class="headerlink" title="生产环境"></a>生产环境</h3><p>如果有域名，建议输入已经解析到服务器 IP 的域名：</p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">meet.example.com</span><br></pre></td></tr></table></figure>
+
+<p>正式环境推荐使用域名 + 受信任的 HTTPS 证书。</p>
+<hr>
+<h2 id="八、SSL-证书选择"><a href="#八、SSL-证书选择" class="headerlink" title="八、SSL 证书选择"></a>八、SSL 证书选择</h2><p>安装时会出现类似提示：</p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br></pre></td><td class="code"><pre><span class="line">Choose how to generate SSL certificates:</span><br><span class="line">1) Generate a new self-signed certificate (for testing)</span><br><span class="line">2) I want to use my own certificate</span><br></pre></td></tr></table></figure>
+
+<h3 id="选项-1：自签名证书"><a href="#选项-1：自签名证书" class="headerlink" title="选项 1：自签名证书"></a>选项 1：自签名证书</h3><p>适合：</p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br></pre></td><td class="code"><pre><span class="line">本地测试</span><br><span class="line">内网测试</span><br><span class="line">临时开发环境</span><br></pre></td></tr></table></figure>
+
+<p>特点：</p>
+<ul>
+<li>浏览器访问会提示不安全；</li>
+<li>Chrome 等浏览器可能需要手动忽略风险；</li>
+<li>移动端 App 可能无法正常连接；</li>
+<li>不适合生产环境。</li>
+</ul>
+<p>Jitsi 官方文档也说明，自签名证书会导致浏览器警告，并且移动 App 需要受信任 CA 签发的有效证书。</p>
+<h3 id="选项-2：使用自己的证书"><a href="#选项-2：使用自己的证书" class="headerlink" title="选项 2：使用自己的证书"></a>选项 2：使用自己的证书</h3><p>适合：</p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br></pre></td><td class="code"><pre><span class="line">生产环境</span><br><span class="line">公网域名</span><br><span class="line">正式服务</span><br></pre></td></tr></table></figure>
+
+<p>如果已经准备好证书，可以选择此项。</p>
+<p>如果还没有准备好证书，也可以先使用自签名证书，安装完成后再替换为 Let’s Encrypt。</p>
+<hr>
+<h2 id="九、访问-Jitsi-Meet"><a href="#九、访问-Jitsi-Meet" class="headerlink" title="九、访问 Jitsi Meet"></a>九、访问 Jitsi Meet</h2><p>安装完成后，在浏览器访问：</p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">https://192.168.126.130</span><br></pre></td></tr></table></figure>
+
+<p>或者：</p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">https://meet.example.com</span><br></pre></td></tr></table></figure>
+
+<p>如果使用自签名证书，浏览器会提示不安全，需要手动继续访问。</p>
+<p>进入页面后，可以创建一个会议房间测试：</p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">test-room</span><br></pre></td></tr></table></figure>
+
+<p>测试内容：</p>
+<ul>
+<li>摄像头是否可用；</li>
+<li>麦克风是否可用；</li>
+<li>两个客户端是否可以加入同一个房间；</li>
+<li>是否能正常看到对方画面；</li>
+<li>是否能正常听到声音。</li>
+</ul>
+<p>Jitsi 官方文档建议确认可以创建会议，并且其他参与者也能加入会议。</p>
+<hr>
+<h2 id="十、后续替换为-Let’s-Encrypt-证书"><a href="#十、后续替换为-Let’s-Encrypt-证书" class="headerlink" title="十、后续替换为 Let’s Encrypt 证书"></a>十、后续替换为 Let’s Encrypt 证书</h2><p>如果正式部署，建议使用 Let’s Encrypt。</p>
+<p>前提：</p>
+<ul>
+<li>有域名；</li>
+<li>域名 A 记录已经解析到服务器公网 IP；</li>
+<li>服务器 80 和 443 端口可访问；</li>
+<li>防火墙和云安全组已放行。</li>
+</ul>
+<p>运行 Jitsi 自带脚本：</p>
+<figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line"><span class="built_in">sudo</span> /usr/share/jitsi-meet/scripts/install-letsencrypt-cert.sh</span><br></pre></td></tr></table></figure>
+
+<p>脚本会要求输入邮箱：</p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">Enter your email and press [ENTER]:</span><br></pre></td></tr></table></figure>
+
+<p>输入自己的邮箱即可。</p>
+<p>例如：</p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">admin@example.com</span><br></pre></td></tr></table></figure>
+
+<p>完成后重新访问：</p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">https://meet.example.com</span><br></pre></td></tr></table></figure>
+
+<p>如果证书正常，浏览器地址栏应该不再提示不安全。</p>
+<hr>
+<h2 id="十一、检查服务状态"><a href="#十一、检查服务状态" class="headerlink" title="十一、检查服务状态"></a>十一、检查服务状态</h2><p>查看 Jitsi 相关服务：</p>
+<figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br></pre></td><td class="code"><pre><span class="line">systemctl status jicofo</span><br><span class="line">systemctl status jitsi-videobridge2</span><br><span class="line">systemctl status prosody</span><br></pre></td></tr></table></figure>
+
+<p>如果使用 Nginx，还可以查看：</p>
+<figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">systemctl status nginx</span><br></pre></td></tr></table></figure>
+
+<p>查看端口监听：</p>
+<figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line"><span class="built_in">sudo</span> ss -tulnp</span><br></pre></td></tr></table></figure>
+
+<p>查看 Jitsi 日志：</p>
+<figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br></pre></td><td class="code"><pre><span class="line"><span class="built_in">sudo</span> <span class="built_in">tail</span> -f /var/log/jitsi/jvb.log</span><br><span class="line"><span class="built_in">sudo</span> <span class="built_in">tail</span> -f /var/log/jitsi/jicofo.log</span><br><span class="line"><span class="built_in">sudo</span> <span class="built_in">tail</span> -f /var/log/prosody/prosody.log</span><br></pre></td></tr></table></figure>
+
+<p>Jitsi 官方文档也列出了这些日志文件用于排错。</p>
+<hr>
+<h2 id="十二、常见问题"><a href="#十二、常见问题" class="headerlink" title="十二、常见问题"></a>十二、常见问题</h2><h3 id="1-浏览器提示证书不安全"><a href="#1-浏览器提示证书不安全" class="headerlink" title="1. 浏览器提示证书不安全"></a>1. 浏览器提示证书不安全</h3><p>如果使用的是自签名证书，这是正常现象。</p>
+<p>解决方式：</p>
+<ul>
+<li>本地测试：手动继续访问；</li>
+<li>生产环境：使用 Let’s Encrypt；</li>
+<li>不建议长期使用自签名证书对外提供服务。</li>
+</ul>
+<hr>
+<h3 id="2-无法打开页面"><a href="#2-无法打开页面" class="headerlink" title="2. 无法打开页面"></a>2. 无法打开页面</h3><p>检查服务状态：</p>
+<figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br></pre></td><td class="code"><pre><span class="line">systemctl status nginx</span><br><span class="line">systemctl status jicofo</span><br><span class="line">systemctl status jitsi-videobridge2</span><br><span class="line">systemctl status prosody</span><br></pre></td></tr></table></figure>
+
+<p>检查端口：</p>
+<figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line"><span class="built_in">sudo</span> ss -tulnp | grep -E <span class="string">&#x27;80|443|10000&#x27;</span></span><br></pre></td></tr></table></figure>
+
+<p>检查防火墙：</p>
+<figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line"><span class="built_in">sudo</span> ufw status verbose</span><br></pre></td></tr></table></figure>
+
+<hr>
+<h3 id="3-能打开页面，但其他人加入后没有声音或画面"><a href="#3-能打开页面，但其他人加入后没有声音或画面" class="headerlink" title="3. 能打开页面，但其他人加入后没有声音或画面"></a>3. 能打开页面，但其他人加入后没有声音或画面</h3><p>通常是防火墙、NAT 或 UDP 端口问题。</p>
+<p>重点检查：</p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br></pre></td><td class="code"><pre><span class="line">10000/udp</span><br><span class="line">443/tcp</span><br><span class="line">5349/tcp</span><br><span class="line">3478/udp</span><br></pre></td></tr></table></figure>
+
+<p>如果服务器在 NAT 后面，需要在路由器或云安全组中转发端口。Jitsi 官方文档也提示，如果参与者不能互相看到或听到，需要检查防火墙和 NAT 规则。</p>
+<hr>
+<h3 id="4-安装时-hostname-填错了"><a href="#4-安装时-hostname-填错了" class="headerlink" title="4. 安装时 hostname 填错了"></a>4. 安装时 hostname 填错了</h3><p>可以重新配置相关包：</p>
+<figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line"><span class="built_in">sudo</span> dpkg-reconfigure jitsi-meet-web-config</span><br></pre></td></tr></table></figure>
+
+<p>也可以检查配置文件：</p>
+<figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line"><span class="built_in">ls</span> /etc/jitsi/meet/</span><br></pre></td></tr></table></figure>
+
+<p>配置文件通常类似：</p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">meet.example.com-config.js</span><br></pre></td></tr></table></figure>
+
+<hr>
+<h3 id="5-想限制谁能创建会议"><a href="#5-想限制谁能创建会议" class="headerlink" title="5. 想限制谁能创建会议"></a>5. 想限制谁能创建会议</h3><p>默认情况下，只要能访问你的 Jitsi Meet 服务，用户就可以创建会议。Jitsi 官方文档说明，如果服务器对公网开放，任何能访问的人都可以开始会议；如果想限制会议创建者，需要配置 secure domain。</p>
+<p>这部分属于进阶配置，可以后续单独整理。</p>
+<hr>
+<h2 id="十三、卸载-Jitsi-Meet"><a href="#十三、卸载-Jitsi-Meet" class="headerlink" title="十三、卸载 Jitsi Meet"></a>十三、卸载 Jitsi Meet</h2><p>如果需要卸载，可以执行：</p>
+<figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line"><span class="built_in">sudo</span> apt purge jigasi jitsi-meet jitsi-meet-web-config jitsi-meet-prosody jitsi-meet-turnserver jitsi-meet-web jicofo jitsi-videobridge2</span><br></pre></td></tr></table></figure>
+
+<p>清理不再需要的包：</p>
+<figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line"><span class="built_in">sudo</span> apt autoremove -y</span><br></pre></td></tr></table></figure>
+
+<p>删除 Jitsi 仓库：</p>
+<figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br></pre></td><td class="code"><pre><span class="line"><span class="built_in">sudo</span> <span class="built_in">rm</span> -f /etc/apt/sources.list.d/jitsi-stable.list</span><br><span class="line"><span class="built_in">sudo</span> <span class="built_in">rm</span> -f /usr/share/keyrings/jitsi-keyring.gpg</span><br><span class="line"><span class="built_in">sudo</span> apt update</span><br></pre></td></tr></table></figure>
+
+<p>Jitsi 官方文档也提供了类似的 purge 卸载命令。</p>
+<hr>
+<h2 id="十四、完整命令汇总"><a href="#十四、完整命令汇总" class="headerlink" title="十四、完整命令汇总"></a>十四、完整命令汇总</h2><figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br><span class="line">24</span><br><span class="line">25</span><br><span class="line">26</span><br><span class="line">27</span><br><span class="line">28</span><br><span class="line">29</span><br></pre></td><td class="code"><pre><span class="line"><span class="comment"># 更新系统</span></span><br><span class="line"><span class="built_in">sudo</span> apt update &amp;&amp; <span class="built_in">sudo</span> apt upgrade -y</span><br><span class="line"></span><br><span class="line"><span class="comment"># 安装基础工具</span></span><br><span class="line"><span class="built_in">sudo</span> apt install -y wget curl gnupg2 apt-transport-https software-properties-common</span><br><span class="line"></span><br><span class="line"><span class="comment"># 启用 universe 仓库</span></span><br><span class="line"><span class="built_in">sudo</span> add-apt-repository universe -y</span><br><span class="line"><span class="built_in">sudo</span> apt update</span><br><span class="line"></span><br><span class="line"><span class="comment"># 添加 Jitsi GPG key</span></span><br><span class="line">curl https://download.jitsi.org/jitsi-key.gpg.key | <span class="built_in">sudo</span> sh -c <span class="string">&#x27;gpg --dearmor &gt; /usr/share/keyrings/jitsi-keyring.gpg&#x27;</span></span><br><span class="line"></span><br><span class="line"><span class="comment"># 添加 Jitsi 仓库</span></span><br><span class="line"><span class="built_in">echo</span> <span class="string">&#x27;deb [signed-by=/usr/share/keyrings/jitsi-keyring.gpg] https://download.jitsi.org stable/&#x27;</span> | <span class="built_in">sudo</span> <span class="built_in">tee</span> /etc/apt/sources.list.d/jitsi-stable.list &gt; /dev/null</span><br><span class="line"></span><br><span class="line"><span class="comment"># 更新软件源</span></span><br><span class="line"><span class="built_in">sudo</span> apt update</span><br><span class="line"></span><br><span class="line"><span class="comment"># 防火墙放行</span></span><br><span class="line"><span class="built_in">sudo</span> ufw allow 80/tcp</span><br><span class="line"><span class="built_in">sudo</span> ufw allow 443/tcp</span><br><span class="line"><span class="built_in">sudo</span> ufw allow 10000/udp</span><br><span class="line"><span class="built_in">sudo</span> ufw allow 22/tcp</span><br><span class="line"><span class="built_in">sudo</span> ufw allow 3478/udp</span><br><span class="line"><span class="built_in">sudo</span> ufw allow 5349/tcp</span><br><span class="line"></span><br><span class="line"><span class="comment"># 安装 Jitsi Meet</span></span><br><span class="line"><span class="built_in">sudo</span> apt install -y jitsi-meet</span><br></pre></td></tr></table></figure>
+
+<p>安装过程中：</p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br></pre></td><td class="code"><pre><span class="line">hostname：</span><br><span class="line">- 本地测试输入服务器 IP，例如 192.168.126.130</span><br><span class="line">- 生产环境输入域名，例如 meet.example.com</span><br><span class="line"></span><br><span class="line">SSL：</span><br><span class="line">- 本地测试选择 Generate a new self-signed certificate</span><br><span class="line">- 生产环境建议后续使用 Let&#x27;s Encrypt</span><br></pre></td></tr></table></figure>
+
+<p>生产环境替换 Let’s Encrypt：</p>
+<figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line"><span class="built_in">sudo</span> /usr/share/jitsi-meet/scripts/install-letsencrypt-cert.sh</span><br></pre></td></tr></table></figure>
+
+<hr>
+<h2 id="十五、总结"><a href="#十五、总结" class="headerlink" title="十五、总结"></a>十五、总结</h2><p>这次主要完成了 Jitsi Meet 的基础部署：</p>
+<ul>
+<li>更新系统；</li>
+<li>安装基础依赖；</li>
+<li>添加 Jitsi 官方仓库；</li>
+<li>安装 Jitsi Meet；</li>
+<li>配置 hostname；</li>
+<li>选择自签名证书或后续替换 Let’s Encrypt；</li>
+<li>配置防火墙端口；</li>
+<li>验证会议功能；</li>
+<li>整理常见问题和卸载方式。</li>
+</ul>
+<p>如果只是内网测试，使用 IP + 自签名证书即可。如果是正式对外使用，建议使用：</p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">域名 + Let&#x27;s Encrypt + 防火墙规则 + secure domain</span><br></pre></td></tr></table></figure>
+
+<p>后续可以继续单独整理一篇：</p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">Jitsi Meet 开启登录认证和限制会议创建者</span><br></pre></td></tr></table></figure>
+
+    </div>
+
+    
+    
+    <!-- 保留文件备用，Giscus 已移至 body-end.swig -->
+
+        
+
+<div>
+<ul class="post-copyright">
+  <li class="post-copyright-author">
+    <strong>本文作者： </strong>wokul
+  </li>
+  <li class="post-copyright-link">
+    <strong>本文链接：</strong>
+    <a href="https://wokul4.github.io/2026/05/04/Ubuntu-22-04-%E5%AE%89%E8%A3%85-Jitsi-Meet/" title="Ubuntu 22.04 安装 Jitsi Meet">https://wokul4.github.io/2026/05/04/Ubuntu-22-04-安装-Jitsi-Meet/</a>
+  </li>
+  <li class="post-copyright-license">
+    <strong>版权声明： </strong>本博客所有文章除特别声明外，均采用 <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/" rel="noopener" target="_blank"><i class="fab fa-fw fa-creative-commons"></i>BY-NC-SA</a> 许可协议。转载请注明出处！
+  </li>
+</ul>
+</div>
+
+        
+
+  <div class="followme">
+    <p>欢迎关注我的其它发布渠道</p>
+
+    <div class="social-list">
+
+        <div class="social-item">
+          <a target="_blank" class="social-link" href="/atom.xml">
+            <span class="icon">
+              <i class="fa fa-rss"></i>
+            </span>
+
+            <span class="label">RSS</span>
+          </a>
+        </div>
+    </div>
+  </div>
+
+
+      <footer class="post-footer">
+          <div class="post-tags">
+              <a href="/tags/Ubuntu/" rel="tag"># Ubuntu</a>
+              <a href="/tags/Jitsi-Meet/" rel="tag"># Jitsi Meet</a>
+              <a href="/tags/WebRTC/" rel="tag"># WebRTC</a>
+              <a href="/tags/%E8%A7%86%E9%A2%91%E4%BC%9A%E8%AE%AE/" rel="tag"># 视频会议</a>
+          </div>
+
+        
+
+
+        
+    <div class="post-nav">
+      <div class="post-nav-item">
+    <a href="/2026/05/04/Ubuntu-22-04-%E9%83%A8%E7%BD%B2-Moodle-4-5/" rel="prev" title="Ubuntu 22.04 部署 Moodle 4.5">
+      <i class="fa fa-chevron-left"></i> Ubuntu 22.04 部署 Moodle 4.5
+    </a></div>
+      <div class="post-nav-item">
+    <a href="/2026/05/05/%E7%94%B5%E5%95%86%E6%95%B0%E6%8D%AE%E6%B3%84%E9%9C%B2%E5%9C%BA%E6%99%AF%E4%B8%8B%E7%9A%84%E5%AF%86%E7%A0%81%E5%AD%A6%E5%AE%89%E5%85%A8%E6%96%B9%E6%A1%88%E8%AE%BE%E8%AE%A1/" rel="next" title="电商数据泄露场景下的密码学安全方案设计">
+      电商数据泄露场景下的密码学安全方案设计 <i class="fa fa-chevron-right"></i>
+    </a></div>
+    </div>
+      </footer>
+    
+  </article>
+  
+  
+  
+
+
+
+          </div>
+          
+
+<script>
+  window.addEventListener('tabs:register', () => {
+    let { activeClass } = CONFIG.comments;
+    if (CONFIG.comments.storage) {
+      activeClass = localStorage.getItem('comments_active') || activeClass;
+    }
+    if (activeClass) {
+      let activeTab = document.querySelector(`a[href="#comment-${activeClass}"]`);
+      if (activeTab) {
+        activeTab.click();
+      }
+    }
+  });
+  if (CONFIG.comments.storage) {
+    window.addEventListener('tabs:click', event => {
+      if (!event.target.matches('.tabs-comment .tab-content .tab-pane')) return;
+      let commentClass = event.target.classList[1];
+      localStorage.setItem('comments_active', commentClass);
+    });
+  }
+</script>
+
+        </div>
+          
+  
+  <div class="toggle sidebar-toggle">
+    <span class="toggle-line toggle-line-first"></span>
+    <span class="toggle-line toggle-line-middle"></span>
+    <span class="toggle-line toggle-line-last"></span>
+  </div>
+
+  <aside class="sidebar">
+    <div class="sidebar-inner">
+
+      <ul class="sidebar-nav motion-element">
+        <li class="sidebar-nav-toc">
+          文章目录
+        </li>
+        <li class="sidebar-nav-overview">
+          站点概览
+        </li>
+      </ul>
+
+      <!--noindex-->
+      <div class="post-toc-wrap sidebar-panel">
+          <div class="post-toc motion-element"><ol class="nav"><li class="nav-item nav-level-2"><a class="nav-link" href="#%E4%B8%80%E3%80%81%E7%8E%AF%E5%A2%83%E8%AF%B4%E6%98%8E"><span class="nav-number">1.</span> <span class="nav-text">一、环境说明</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#%E4%BA%8C%E3%80%81%E9%83%A8%E7%BD%B2%E5%89%8D%E5%87%86%E5%A4%87"><span class="nav-number">2.</span> <span class="nav-text">二、部署前准备</span></a><ol class="nav-child"><li class="nav-item nav-level-3"><a class="nav-link" href="#1-%E6%9B%B4%E6%96%B0%E7%B3%BB%E7%BB%9F"><span class="nav-number">2.1.</span> <span class="nav-text">1. 更新系统</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#2-%E5%AE%89%E8%A3%85%E5%9F%BA%E7%A1%80%E5%B7%A5%E5%85%B7"><span class="nav-number">2.2.</span> <span class="nav-text">2. 安装基础工具</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#3-%E5%90%AF%E7%94%A8-universe-%E4%BB%93%E5%BA%93"><span class="nav-number">2.3.</span> <span class="nav-text">3. 启用 universe 仓库</span></a></li></ol></li><li class="nav-item nav-level-2"><a class="nav-link" href="#%E4%B8%89%E3%80%81%E8%AE%BE%E7%BD%AE%E4%B8%BB%E6%9C%BA%E5%90%8D"><span class="nav-number">3.</span> <span class="nav-text">三、设置主机名</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#%E5%9B%9B%E3%80%81%E6%B7%BB%E5%8A%A0-Jitsi-%E8%BD%AF%E4%BB%B6%E4%BB%93%E5%BA%93"><span class="nav-number">4.</span> <span class="nav-text">四、添加 Jitsi 软件仓库</span></a><ol class="nav-child"><li class="nav-item nav-level-3"><a class="nav-link" href="#1-%E6%B7%BB%E5%8A%A0-Jitsi-GPG-key"><span class="nav-number">4.1.</span> <span class="nav-text">1. 添加 Jitsi GPG key</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#2-%E6%B7%BB%E5%8A%A0-Jitsi-APT-%E4%BB%93%E5%BA%93"><span class="nav-number">4.2.</span> <span class="nav-text">2. 添加 Jitsi APT 仓库</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#3-%E6%9B%B4%E6%96%B0%E8%BD%AF%E4%BB%B6%E6%BA%90"><span class="nav-number">4.3.</span> <span class="nav-text">3. 更新软件源</span></a></li></ol></li><li class="nav-item nav-level-2"><a class="nav-link" href="#%E4%BA%94%E3%80%81%E9%85%8D%E7%BD%AE%E9%98%B2%E7%81%AB%E5%A2%99"><span class="nav-number">5.</span> <span class="nav-text">五、配置防火墙</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#%E5%85%AD%E3%80%81%E5%AE%89%E8%A3%85-Jitsi-Meet"><span class="nav-number">6.</span> <span class="nav-text">六、安装 Jitsi Meet</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#%E4%B8%83%E3%80%81%E5%AE%89%E8%A3%85%E6%97%B6%E7%9A%84%E4%B8%BB%E6%9C%BA%E5%90%8D%E5%A1%AB%E5%86%99"><span class="nav-number">7.</span> <span class="nav-text">七、安装时的主机名填写</span></a><ol class="nav-child"><li class="nav-item nav-level-3"><a class="nav-link" href="#%E6%9C%AC%E5%9C%B0%E6%B5%8B%E8%AF%95"><span class="nav-number">7.1.</span> <span class="nav-text">本地测试</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#%E7%94%9F%E4%BA%A7%E7%8E%AF%E5%A2%83"><span class="nav-number">7.2.</span> <span class="nav-text">生产环境</span></a></li></ol></li><li class="nav-item nav-level-2"><a class="nav-link" href="#%E5%85%AB%E3%80%81SSL-%E8%AF%81%E4%B9%A6%E9%80%89%E6%8B%A9"><span class="nav-number">8.</span> <span class="nav-text">八、SSL 证书选择</span></a><ol class="nav-child"><li class="nav-item nav-level-3"><a class="nav-link" href="#%E9%80%89%E9%A1%B9-1%EF%BC%9A%E8%87%AA%E7%AD%BE%E5%90%8D%E8%AF%81%E4%B9%A6"><span class="nav-number">8.1.</span> <span class="nav-text">选项 1：自签名证书</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#%E9%80%89%E9%A1%B9-2%EF%BC%9A%E4%BD%BF%E7%94%A8%E8%87%AA%E5%B7%B1%E7%9A%84%E8%AF%81%E4%B9%A6"><span class="nav-number">8.2.</span> <span class="nav-text">选项 2：使用自己的证书</span></a></li></ol></li><li class="nav-item nav-level-2"><a class="nav-link" href="#%E4%B9%9D%E3%80%81%E8%AE%BF%E9%97%AE-Jitsi-Meet"><span class="nav-number">9.</span> <span class="nav-text">九、访问 Jitsi Meet</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#%E5%8D%81%E3%80%81%E5%90%8E%E7%BB%AD%E6%9B%BF%E6%8D%A2%E4%B8%BA-Let%E2%80%99s-Encrypt-%E8%AF%81%E4%B9%A6"><span class="nav-number">10.</span> <span class="nav-text">十、后续替换为 Let’s Encrypt 证书</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#%E5%8D%81%E4%B8%80%E3%80%81%E6%A3%80%E6%9F%A5%E6%9C%8D%E5%8A%A1%E7%8A%B6%E6%80%81"><span class="nav-number">11.</span> <span class="nav-text">十一、检查服务状态</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#%E5%8D%81%E4%BA%8C%E3%80%81%E5%B8%B8%E8%A7%81%E9%97%AE%E9%A2%98"><span class="nav-number">12.</span> <span class="nav-text">十二、常见问题</span></a><ol class="nav-child"><li class="nav-item nav-level-3"><a class="nav-link" href="#1-%E6%B5%8F%E8%A7%88%E5%99%A8%E6%8F%90%E7%A4%BA%E8%AF%81%E4%B9%A6%E4%B8%8D%E5%AE%89%E5%85%A8"><span class="nav-number">12.1.</span> <span class="nav-text">1. 浏览器提示证书不安全</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#2-%E6%97%A0%E6%B3%95%E6%89%93%E5%BC%80%E9%A1%B5%E9%9D%A2"><span class="nav-number">12.2.</span> <span class="nav-text">2. 无法打开页面</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#3-%E8%83%BD%E6%89%93%E5%BC%80%E9%A1%B5%E9%9D%A2%EF%BC%8C%E4%BD%86%E5%85%B6%E4%BB%96%E4%BA%BA%E5%8A%A0%E5%85%A5%E5%90%8E%E6%B2%A1%E6%9C%89%E5%A3%B0%E9%9F%B3%E6%88%96%E7%94%BB%E9%9D%A2"><span class="nav-number">12.3.</span> <span class="nav-text">3. 能打开页面，但其他人加入后没有声音或画面</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#4-%E5%AE%89%E8%A3%85%E6%97%B6-hostname-%E5%A1%AB%E9%94%99%E4%BA%86"><span class="nav-number">12.4.</span> <span class="nav-text">4. 安装时 hostname 填错了</span></a></li><li class="nav-item nav-level-3"><a class="nav-link" href="#5-%E6%83%B3%E9%99%90%E5%88%B6%E8%B0%81%E8%83%BD%E5%88%9B%E5%BB%BA%E4%BC%9A%E8%AE%AE"><span class="nav-number">12.5.</span> <span class="nav-text">5. 想限制谁能创建会议</span></a></li></ol></li><li class="nav-item nav-level-2"><a class="nav-link" href="#%E5%8D%81%E4%B8%89%E3%80%81%E5%8D%B8%E8%BD%BD-Jitsi-Meet"><span class="nav-number">13.</span> <span class="nav-text">十三、卸载 Jitsi Meet</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#%E5%8D%81%E5%9B%9B%E3%80%81%E5%AE%8C%E6%95%B4%E5%91%BD%E4%BB%A4%E6%B1%87%E6%80%BB"><span class="nav-number">14.</span> <span class="nav-text">十四、完整命令汇总</span></a></li><li class="nav-item nav-level-2"><a class="nav-link" href="#%E5%8D%81%E4%BA%94%E3%80%81%E6%80%BB%E7%BB%93"><span class="nav-number">15.</span> <span class="nav-text">十五、总结</span></a></li></ol></div>
+      </div>
+      <!--/noindex-->
+
+      <div class="site-overview-wrap sidebar-panel">
+        <div class="site-author motion-element" itemprop="author" itemscope itemtype="http://schema.org/Person">
+  <p class="site-author-name" itemprop="name">wokul</p>
+  <div class="site-description" itemprop="description">wokul 的个人博客，记录技术与生活</div>
+</div>
+<div class="site-state-wrap motion-element">
+  <nav class="site-state">
+      <div class="site-state-item site-state-posts">
+          <a href="/archives/">
+        
+          <span class="site-state-item-count">9</span>
+          <span class="site-state-item-name">日志</span>
+        </a>
+      </div>
+      <div class="site-state-item site-state-categories">
+            <a href="/categories/">
+          
+        <span class="site-state-item-count">3</span>
+        <span class="site-state-item-name">分类</span></a>
+      </div>
+      <div class="site-state-item site-state-tags">
+            <a href="/tags/">
+          
+        <span class="site-state-item-count">29</span>
+        <span class="site-state-item-name">标签</span></a>
+      </div>
+  </nav>
+</div>
+
+
+
+      </div>
+
+    </div>
+  </aside>
+  <div id="sidebar-dimmer"></div>
+
+
+      </div>
+    </main>
+
+    <footer class="footer">
+      <div class="footer-inner">
+        
+
+        
+
+<div class="copyright">
+  
+  &copy; 
+  <span itemprop="copyrightYear">2027</span>
+  <span class="with-love">
+    <i class="fa fa-heart"></i>
+  </span>
+  <span class="author" itemprop="copyrightHolder">wokul</span>
+</div>
+
+<!--
+  <div class="powered-by">由 <a href="https://hexo.io/" class="theme-link" rel="noopener" target="_blank">Hexo</a> & <a href="https://muse.theme-next.org/" class="theme-link" rel="noopener" target="_blank">NexT.Muse</a> 强力驱动
+  </div>
+-->
+
+        
+<div class="busuanzi-count">
+  <script async src="https://busuanzi.ibruce.info/busuanzi/2.3/busuanzi.pure.mini.js"></script>
+    <span class="post-meta-item" id="busuanzi_container_site_uv" style="display: none;">
+      <span class="post-meta-item-icon">
+        <i class="fa fa-user"></i>
+      </span>
+      <span class="site-uv" title="总访客量">
+        <span id="busuanzi_value_site_uv"></span>
+      </span>
+    </span>
+    <span class="post-meta-divider">|</span>
+    <span class="post-meta-item" id="busuanzi_container_site_pv" style="display: none;">
+      <span class="post-meta-item-icon">
+        <i class="fa fa-eye"></i>
+      </span>
+      <span class="site-pv" title="总访问量">
+        <span id="busuanzi_value_site_pv"></span>
+      </span>
+    </span>
+</div>
+
+
+
+
+
+
+
+
+      </div>
+    </footer>
+  </div>
+
+  
+  <script src="/lib/anime.min.js"></script>
+  <script src="//cdn.jsdelivr.net/npm/medium-zoom@1/dist/medium-zoom.min.js"></script>
+  <script src="//cdn.jsdelivr.net/npm/lozad@1/dist/lozad.min.js"></script>
+  <script src="/lib/velocity/velocity.min.js"></script>
+  <script src="/lib/velocity/velocity.ui.min.js"></script>
+
+<script src="/js/utils.js"></script>
+
+<script src="/js/motion.js"></script>
+
+
+<script src="/js/schemes/muse.js"></script>
+
+
+<script src="/js/next-boot.js"></script>
+
+
+
+
+  
+
+
+
+
+  
+<script src="/js/local-search.js"></script>
+
+
+
+
+
+
+
+
+
+
+
+
+
+  
+
+  
+<script src="https://cdn.jsdelivr.net/npm/aplayer/dist/APlayer.min.js"></script>
+<div id="aplayer-container"></div>
+<script>
+(function() {
+  function init(localData) {
+    if (typeof APlayer === 'undefined') {
+      return setTimeout(function() { init(localData); }, 500);
+    }
+    try {
+      new APlayer({
+        container: document.getElementById('aplayer-container'),
+        fixed: true,
+        mini: true,
+        autoplay: false,
+        loop: 'all',
+        order: 'list',
+        preload: 'auto',
+        volume: 0.7,
+        mutex: true,
+        listFolded: true,
+        theme: '#b7daff',
+        audio: localData || []
+      });
+      moveToRight();
+    } catch(e) {
+      console.error('APlayer:', e);
+    }
+  }
+
+  function moveToRight() {
+    // 等待 APlayer 渲染完成，将播放器定位到右下角
+    var t = setInterval(function() {
+      var el = document.querySelector('.aplayer-fixed');
+      if (el) {
+        el.style.setProperty('left', 'auto', 'important');
+        el.style.setProperty('right', '0', 'important');
+      }
+      var body = document.querySelector('.aplayer-fixed .aplayer-body');
+      if (body) {
+        body.style.setProperty('left', 'auto', 'important');
+        body.style.setProperty('right', '0', 'important');
+      }
+    }, 100);
+    setTimeout(function() { clearInterval(t); }, 5000);
+  }
+
+  // ---- 数据加载 ----
+  fetch('/music/playlist.json')
+    .then(function(r) { return r.json(); })
+    .then(function(data) {
+      if (data && data.length > 0) { init(data); }
+      else { throw new Error('empty'); }
+    })
+    .catch(function() {
+      var url = 'https://api.injahow.cn/meting/?server=netease&type=playlist&id=4892707946';
+      fetch(url)
+        .then(function(r) { return r.json(); })
+        .then(function(d) {
+          if (d && d.length > 0) {
+            init(d.map(function(s) {
+              var id = s.url.split('id=').pop();
+              return { name: s.name, artist: s.artist, url: 'https://api.injahow.cn/meting/?server=netease&type=url&id=' + id + '&br=999000', cover: s.pic, lrc: s.lrc };
+            }));
+          }
+        })
+        .catch(function() {
+          init([{ name: 'Flamo', artist: 'Sample', url: '/music/Flamo.mp3', cover: '/images/星之终途 (6).jpg' }]);
+        });
+    });
+})();
+</script>
+
+<!-- Giscus 评论系统 -->
+
+<div class="giscus-container">
+  <script src="https://giscus.app/client.js"
+    data-repo="wokul4/wokul4.github.io"
+    data-repo-id="R_kgDOOWsRXA"
+    data-category="Announcements"
+    data-category-id="DIC_kwDOOWsRXM4C8QFd"
+    data-mapping="pathname"
+    data-strict="0"
+    data-reactions-enabled="1"
+    data-emit-metadata="0"
+    data-input-position="bottom"
+    data-theme="preferred_color_scheme"
+    data-lang="zh-CN"
+    data-loading="lazy"
+    crossorigin="anonymous"
+    async>
+  </script>
+</div>
+
+
+<!-- 横幅右上角 "更多" 下拉菜单 -->
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+  if (document.getElementById('nav-more-ready')) return;
+
+  var menu = document.getElementById('menu');
+  if (!menu) return;
+
+  // 找到低频菜单项
+  var moveItems = ['about', 'links', 'photos', 'rss', 'sitemap', 'writing'];
+  var itemsToMove = [];
+  moveItems.forEach(function(name) {
+    var el = menu.querySelector('.menu-item-' + name);
+    if (el) itemsToMove.push(el);
+  });
+  if (itemsToMove.length === 0) return;
+
+  // 从菜单中移除
+  itemsToMove.forEach(function(el) { el.parentNode.removeChild(el); });
+
+  // 找到横幅容器
+  var banner = document.querySelector('.site-brand-container') ||
+               document.querySelector('.header-inner') ||
+               document.querySelector('.header');
+  if (!banner) return;
+
+  // 构建 "更多" 按钮
+  var navMore = document.createElement('div');
+  navMore.id = 'nav-more-ready';
+  navMore.className = 'nav-more';
+
+  var toggle = document.createElement('span');
+  toggle.className = 'nav-more-toggle';
+  toggle.innerHTML = '更多<span class="arrow">&#9660;</span>';
+
+  var dropdown = document.createElement('ul');
+  dropdown.className = 'nav-more-menu';
+
+  itemsToMove.forEach(function(el) { dropdown.appendChild(el); });
+
+  navMore.appendChild(toggle);
+  navMore.appendChild(dropdown);
+  banner.appendChild(navMore);
+
+  // 展开/收起
+  toggle.addEventListener('click', function(e) {
+    e.stopPropagation();
+    navMore.classList.toggle('is-open');
+    toggle.classList.toggle('is-open');
+  });
+
+  // 点击外部关闭
+  document.addEventListener('click', function(e) {
+    if (!navMore.contains(e.target)) {
+      navMore.classList.remove('is-open');
+      toggle.classList.remove('is-open');
+    }
+  });
+});
+</script>
+
+<!-- 背景切换器 -->
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+  if (document.querySelector('.bg-switcher')) return;
+
+  var STORAGE_KEY = 'site-background';
+
+  var bak = '/images/backgrounds/';
+  var backgrounds = [
+    { name: '默认', value: 'default', url: '/images/星之终途 (6).jpg' },
+    { name: '背景 1', value: 'bg-1', url: bak + 'bg-1.jpg' },
+    { name: '背景 2', value: 'bg-2', url: bak + '虚之少女 (2).png' },
+    { name: '背景 3', value: 'bg-3', url: bak + '天使☆骚骚 RE-BOOT！.jpg' },
+    { name: '背景 4', value: 'bg-4', url: bak + '妹的圣域加奈.jpg' },
+    { name: '背景 5', value: 'bg-5', url: bak + '与恋爱初次见面蓝泽紫 (2).jpg' },
+    { name: '背景 6', value: 'bg-6', url: bak + '星之终途 (1).jpg' },
+    { name: '背景 7', value: 'bg-7', url: bak + '星之终途 (4).jpg' },
+    { name: '背景 8', value: 'bg-8', url: bak + '流星世界演绎者雪纺・迈克杜格尔 (4).jpg' },
+    { name: '背景 9', value: 'bg-9', url: bak + '恋狱～月狂病FHD (17).jpg' }
+  ];
+
+  function getStorage() {
+    try { return localStorage.getItem(STORAGE_KEY); } catch (e) { return null; }
+  }
+
+  function setStorage(val) {
+    try { localStorage.setItem(STORAGE_KEY, val); } catch (e) {}
+  }
+
+  function findBg(val) {
+    for (var i = 0; i < backgrounds.length; i++) {
+      if (backgrounds[i].value === val) return backgrounds[i];
+    }
+    return backgrounds[0];
+  }
+
+  function applyBg(value) {
+    var bg = findBg(value);
+    document.documentElement.style.setProperty('--site-bg-image', "url('" + bg.url + "')");
+    var opts = document.querySelectorAll('.bg-switcher-option');
+    for (var i = 0; i < opts.length; i++) {
+      opts[i].classList.toggle('is-active', opts[i].getAttribute('data-bg') === bg.value);
+    }
+    setStorage(bg.value);
+  }
+
+  var switcher = document.createElement('div');
+  switcher.className = 'bg-switcher';
+
+  var toggle = document.createElement('button');
+  toggle.className = 'bg-switcher-toggle';
+  toggle.type = 'button';
+  toggle.textContent = '背景';
+
+  var panel = document.createElement('div');
+  panel.className = 'bg-switcher-panel';
+
+  for (var i = 0; i < backgrounds.length; i++) {
+    (function(bg) {
+      var opt = document.createElement('button');
+      opt.className = 'bg-switcher-option';
+      opt.type = 'button';
+      opt.setAttribute('data-bg', bg.value);
+      opt.textContent = bg.name;
+      opt.addEventListener('click', function () {
+        applyBg(bg.value);
+        switcher.classList.remove('is-open');
+      });
+      panel.appendChild(opt);
+    })(backgrounds[i]);
+  }
+
+  toggle.addEventListener('click', function (e) {
+    e.stopPropagation();
+    switcher.classList.toggle('is-open');
+  });
+
+  switcher.addEventListener('click', function (e) { e.stopPropagation(); });
+
+  document.addEventListener('click', function () {
+    switcher.classList.remove('is-open');
+  });
+
+  switcher.appendChild(toggle);
+  switcher.appendChild(panel);
+  document.body.appendChild(switcher);
+
+  applyBg(getStorage() || 'default');
+});
+</script>
+
+</body>
+</html>
