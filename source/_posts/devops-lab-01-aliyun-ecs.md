@@ -1,7 +1,7 @@
 ---
 title: DevOps 实战笔记 01：阿里云 ECS 购买、登录与 Linux 巡检
 date: 2026-12-31 17:08:00
-updated: 2027-01-01 20:27:00
+updated: 2027-01-01 21:29:00
 tags:
   - DevOps
   - 阿里云
@@ -122,6 +122,16 @@ Swap:          4.0Gi          0B       4.0Gi
 - 系统可见内存 1.7 GiB，与标称 2 GiB 存在预留等差异。
 - 已有 4 GiB Swap，未使用，无需重复配置。Swap 不等于物理内存。
 
+**2027-01-01 内存复查**（`free -h`）：
+
+```text
+               total        used        free      shared  buff/cache   available
+Mem:           1.7Gi       489Mi       279Mi       2.6Mi       1.1Gi       1.2Gi
+Swap:          4.0Gi        12Ki       4.0Gi
+```
+
+`free` 只有 279 MiB，但系统估计仍有 1.2 GiB 可供新程序使用，部分缓存可以回收。判断内存是否紧张时，优先结合 `available`、Swap 使用量和实际负载。此次 Swap 仅用 12 KiB，暂未见明显内存压力；单次快照不能代替持续监控。
+
 ### 4. 磁盘
 
 ```bash
@@ -160,8 +170,8 @@ systemctl --failed
 | 远程登录 | 成功，root 用户 |
 | 系统 | Ubuntu 24.04.5 LTS |
 | CPU | 2 vCPU |
-| 内存 | 可用 1.3 GiB |
-| Swap | 4 GiB，未使用 |
+| 内存 | 初次可用 1.3 GiB；1 月 1 日复查 1.2 GiB |
+| Swap | 4 GiB，复查已用 12 KiB |
 | 磁盘 | 40G，使用率 17% |
 | 失败单元 | 0 |
 
