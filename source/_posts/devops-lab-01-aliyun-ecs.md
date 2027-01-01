@@ -1,7 +1,7 @@
 ---
-title: DevOps 实战笔记 01：阿里云 ECS 购买、登录与 Linux 巡检
+title: DevOps 实战笔记 Day01：阿里云 ECS 购买、登录与 Linux 巡检
 date: 2026-12-31 17:08:00
-updated: 2027-01-02 00:56:00
+updated: 2027-01-02 01:02:00
 tags:
   - DevOps
   - 阿里云
