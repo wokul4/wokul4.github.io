@@ -1,7 +1,7 @@
 ---
 title: DevOps 实战笔记 01：阿里云 ECS 购买、登录与 Linux 巡检
 date: 2026-12-31 17:08:00
-updated: 2027-01-01 22:09:00
+updated: 2027-01-01 23:12:00
 tags:
   - DevOps
   - 阿里云
@@ -271,7 +271,61 @@ pwd
 - `mkdir -p`：自动创建缺少的父目录。
 - `~`：当前用户家目录，此时为 `/root`；`/` 是整个目录树的根。
 - `cd ..` 返回上一级，`cd -` 返回上次所在目录并打印路径。
-- `cd logs` 是相对路径操作，`cd /root/devops-lab/logs` 是绝对路径操作（后者尚待独立练习）。
+- `cd logs` 是相对路径操作，`cd /root/devops-lab/logs` 是绝对路径操作，后续实际进入该目录成功。路径小题一度混淆 `cd /` 与 `cd ~`：前者到整个文件系统根目录，后者到当前用户家目录。
+
+### 10. 文件操作、模拟日志与备份
+
+在实验目录 `/root/devops-lab/logs` 创建三个空日志文件，使用 `ls -lh` 查看属性：
+
+```bash
+touch access.log error.log app.log
+ls -lh
+```
+
+实际输出（节选）：
+
+```text
+-rw-r--r-- 1 root root 0 Jan  1 22:13 access.log
+-rw-r--r-- 1 root root 0 Jan  1 22:13 app.log
+-rw-r--r-- 1 root root 0 Jan  1 22:13 error.log
+```
+
+`-rw-r--r--` 表示普通文件，所有者可读写、组和其他用户可读，数字权限为 644。真正访问文件还需满足父目录权限。
+
+写入模拟应用日志（不是实际运行的应用）：
+
+```bash
+echo "INFO Application started" >> app.log
+echo "INFO Database connected" >> app.log
+cat app.log
+ls -lh
+```
+
+```text
+INFO Application started
+INFO Database connected
+```
+
+文件从 0 字节增长至 49 字节（含两个换行符）。`>>` 为追加写入，`>` 为覆盖写入，误用后者可能丢失原日志。
+
+备份后继续追加一行：
+
+```bash
+cp -i app.log app.log.bak
+echo "INFO Server running" >> app.log
+cat app.log
+cat app.log.bak
+```
+
+实际验证：原文件有三行，备份仍只有前两行，说明复制出的备份独立保存，后续修改原文件不会影响它。
+
+恢复命令已独立写出（尚未执行验证）：
+
+```bash
+cp -i app.log.bak app.log
+```
+
+`-i` 在覆盖前询问；下一步确认恢复并用 `cat`、`wc -l` 核对内容和行数，再练习移动、重命名。
 
 ## 四、实验结果
 
@@ -285,7 +339,7 @@ pwd
 | 磁盘 | 40G，初次使用率 17%，复查 18% |
 | 失败单元 | 0 |
 
-已完成资源、失败单元、进程与实时负载检查，并完成一次磁盘占用排查。实验目录已建立；继续练习文件操作、权限、服务管理及监听端口。
+已完成资源、失败单元、进程与实时负载检查，并完成一次磁盘占用排查。实验目录及模拟日志已建立，验证备份文件独立性；下一步实际恢复并核验，再练习文件移动、权限、服务管理及监听端口。
 
 ## 参考资料
 
