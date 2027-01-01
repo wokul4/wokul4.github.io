@@ -1,7 +1,7 @@
 ---
 title: DevOps 实战笔记 01：阿里云 ECS 购买、登录与 Linux 巡检
 date: 2026-12-31 17:08:00
-updated: 2026-12-31 17:26:00
+updated: 2027-01-01 20:27:00
 tags:
   - DevOps
   - 阿里云
@@ -137,6 +137,22 @@ Filesystem      Size  Used Avail Use% Mounted on
 
 根文件系统容量 40G，已用 6.3G，可用 31G，使用率 17%。其他 `tmpfs` 属于内存文件系统，不是额外的磁盘。
 
+### 5. 失败服务检查（2027-01-01）
+
+```bash
+systemctl --failed
+```
+
+实际输出：
+
+```text
+  UNIT LOAD ACTIVE SUB DESCRIPTION
+
+0 loaded units listed.
+```
+
+当前没有被 systemd 标记为失败的单元。此结果不能单独证明所有应用都可用，还需要检查进程、监听端口及应用接口。
+
 ## 四、实验结果
 
 | 检查项 | 实测 |
@@ -147,8 +163,9 @@ Filesystem      Size  Used Avail Use% Mounted on
 | 内存 | 可用 1.3 GiB |
 | Swap | 4 GiB，未使用 |
 | 磁盘 | 40G，使用率 17% |
+| 失败单元 | 0 |
 
-基础巡检完成。下一步检查系统负载、失败服务、进程和端口。
+已完成资源与失败单元检查。下一步检查系统负载、进程和端口。
 
 ## 参考资料
 
