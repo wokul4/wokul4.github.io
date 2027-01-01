@@ -1,7 +1,7 @@
 ---
 title: DevOps 实战笔记 01：阿里云 ECS 购买、登录与 Linux 巡检
 date: 2026-12-31 17:08:00
-updated: 2027-01-01 21:29:00
+updated: 2027-01-01 22:09:00
 tags:
   - DevOps
   - 阿里云
@@ -163,6 +163,116 @@ systemctl --failed
 
 当前没有被 systemd 标记为失败的单元。此结果不能单独证明所有应用都可用，还需要检查进程、监听端口及应用接口。
 
+### 6. 进程与 CPU 排查（2027-01-01）
+
+按内存和 CPU 分别降序查看前五个进程（包含表头共六行）：
+
+```bash
+ps aux --sort=-%mem | head -n 6
+ps aux --sort=-%cpu | head -n 6
+```
+
+内存排序实测（节选）：
+
+| 进程 | PID | %CPU | %MEM | RSS（KiB） |
+|---|---:|---:|---:|---:|
+| AliSecCheck | 2605 | 0.6 | 3.9 | 70652 |
+| AliYunDunMonitor | 1602 | 1.5 | 2.8 | 50124 |
+| tuned | 11322 | 0.0 | 1.6 | 28672 |
+
+- `RSS` 是驻留物理内存，换算 MiB 用除以 1024，不是取余。
+- `-%mem` 代表内存降序，`-%cpu` 代表 CPU 降序；不要把两列混淆。
+- CPU 排序时，刚执行的 `ps` 自己出现了 100% CPU；它是短命进程，`ps` 的 CPU 百分比是进程运行以来的平均值，不能据此判定整台服务器满载。
+
+### 7. top 实时监控
+
+执行 `top`，按数字 `1` 分别显示两个逻辑 CPU。实际输出（节选）：
+
+```text
+up 1 day, 4:41, 1 user, load average: 0.00, 0.00, 0.00
+Tasks: 114 total, 1 running, 113 sleeping, 0 stopped, 0 zombie
+%Cpu0 : 1.0 us, 0.7 sy, 98.0 id, 0.0 wa, 0.3 si
+%Cpu1 : 1.0 us, 0.7 sy, 98.0 id, 0.0 wa, 0.3 si
+MiB Mem : 1740.9 total, 293.3 free, 471.9 used, 1149.5 buff/cache
+MiB Swap: 4096.0 total, 4096.0 free, 0.0 used. 1269.0 avail Mem
+```
+
+两核空闲率约 98%，平均负载接近 0，可用内存约 1269 MiB，无僵尸进程。此时资源状态正常。
+
+| 操作或字段 | 作用 |
+|---|---|
+| `100 - id` | 非空闲比例（含 I/O 等待等时间） |
+| load average | 最近 1、5、15 分钟的平均负载，要结合 CPU 核数和 I/O 判断 |
+| `Shift + P` | 按 CPU 排序 |
+| `Shift + M` | 按内存排序 |
+| `1` | 切换各逻辑 CPU 的显示 |
+| `q` | 退出 |
+
+练习时一度将 free 当成可用内存、将数字 1 当成 CPU 排序快捷键；纠正后重新做题通过。
+
+### 8. 磁盘占用排查：约 4G 空间去了哪里
+
+复查 `df -h`，根文件系统为 `40G  6.7G  31G  18% /`。接着检查一级目录：
+
+```bash
+du -xh --max-depth=1 / | sort -hr
+```
+
+```text
+6.7G    /
+2.1G    /usr
+448M    /var
+95M     /boot
+```
+
+现象：各子目录合计只有约 2.7G，根目录合计却为 6.7G。结合已有 Swap 容量，猜测根目录存在未单独列出的交换文件。
+
+验证：
+
+```bash
+du -xah --max-depth=1 / | sort -hr | head -n 10
+swapon --show
+```
+
+实际输出（节选）：
+
+```text
+6.7G    /
+4.1G    /swapfile
+2.1G    /usr
+448M    /var
+95M     /boot
+
+NAME      TYPE SIZE USED PRIO
+/swapfile file   4G  12K   -2
+```
+
+确认 `/swapfile` 在磁盘上占约 4.1G，即使 Swap 当前只使用 12K，交换文件的磁盘占用也不会自动消失。保留该文件，不需要清理。
+
+排查套路：`df` 查看文件系统剩余空间，`du` 查具体占用；`-x` 不跨挂载文件系统，`--max-depth=1` 只显示一级及总计，`-a` 同时列出文件和目录，`sort -hr` 按易读容量降序。发现大目录后替换路径继续查，例如 `du -xh --max-depth=1 /var | sort -hr`。
+
+### 9. 创建实验目录与路径切换
+
+```bash
+pwd
+mkdir -p ~/devops-lab/logs
+cd ~/devops-lab
+pwd
+cd logs
+pwd
+cd ..
+pwd
+cd -
+pwd
+```
+
+实际路径依次为 `/root`、`/root/devops-lab`、`/root/devops-lab/logs`、`/root/devops-lab`、`/root/devops-lab/logs`。
+
+- `mkdir -p`：自动创建缺少的父目录。
+- `~`：当前用户家目录，此时为 `/root`；`/` 是整个目录树的根。
+- `cd ..` 返回上一级，`cd -` 返回上次所在目录并打印路径。
+- `cd logs` 是相对路径操作，`cd /root/devops-lab/logs` 是绝对路径操作（后者尚待独立练习）。
+
 ## 四、实验结果
 
 | 检查项 | 实测 |
@@ -172,10 +282,10 @@ systemctl --failed
 | CPU | 2 vCPU |
 | 内存 | 初次可用 1.3 GiB；1 月 1 日复查 1.2 GiB |
 | Swap | 4 GiB，复查已用 12 KiB |
-| 磁盘 | 40G，使用率 17% |
+| 磁盘 | 40G，初次使用率 17%，复查 18% |
 | 失败单元 | 0 |
 
-已完成资源与失败单元检查。下一步检查系统负载、进程和端口。
+已完成资源、失败单元、进程与实时负载检查，并完成一次磁盘占用排查。实验目录已建立；继续练习文件操作、权限、服务管理及监听端口。
 
 ## 参考资料
 
