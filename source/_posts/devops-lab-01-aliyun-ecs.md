@@ -1,7 +1,7 @@
 ---
 title: DevOps 实战笔记 01：阿里云 ECS 购买、登录与 Linux 巡检
 date: 2026-12-31 17:08:00
-updated: 2027-01-02 00:12:00
+updated: 2027-01-02 00:56:00
 tags:
   - DevOps
   - 阿里云
@@ -381,6 +381,87 @@ devops-lab/
 
 `../backup` 指向上一级目录下的 backup，`./backup` 则指当前目录内的 backup。移动文件不改变当前工作目录。下一步独立练习跨目录查看及复制恢复文件。
 
+### 12. 跨目录复制与内容验证
+
+从 logs 进入同级 backup 后，使用相对路径访问 logs，无需反复切换目录：
+
+```bash
+cd ../backup
+pwd
+ls -lh ../logs
+cp -i app.log.v2.bak ../logs/app_restore.log
+ls -lh . ../logs
+```
+
+实测当前位置为 `/root/devops-lab/backup`，logs 目录新增 49 字节的 `app_restore.log`，两个备份文件均保留。
+
+另一组复制和验证：
+
+```bash
+cp -i app.log.v1.bak ../logs/app_old.log
+diff -s app.log.v1.bak ../logs/app_old.log
+```
+
+实际输出显示文件内容一致。容易写错的地方是目标目录：进入 backup 后，`./logs` 并不是同级的 logs；应该使用 `../logs`。复制并更名只需一条 `cp 源文件 目标目录/新文件名`，不用再对原备份执行 `mv`。验证时也要写完整的目标相对路径。只有 `cd` 会在这些操作中改变当前工作目录，不确定位置时先执行 `pwd`。
+
+### 13. 安全删除测试文件和空目录
+
+在 backup 内单独建立测试目录和文件（保留已有备份）：
+
+```bash
+mkdir rm-practice
+touch rm-practice/test.log
+rm -i rm-practice/test.log
+```
+
+交互验证：首次输入 `n` 后文件保留，再次输入 `y` 后删除。检查空目录：
+
+```bash
+ls -la rm-practice
+rmdir rm-practice
+ls -lah
+```
+
+删除前只看到 `.` 与 `..`，删除后测试目录不再存在，v1、v2 两个 49 字节备份均保留。
+
+- `mkdir` 创建目录；`rmdir` 仅删除空目录，目录非空时拒绝。
+- `rm -i` 删除前询问；不使用强制或递归删除操作清理非测试文件。
+
+### 14. 文件管理综合笔试：配置备份与回滚
+
+模拟情境：准备配置文件、备份、覆盖错误配置、恢复备份、使用 diff 核验、清理错误副本。独立在记事本手写命令，卷面 81/100；**本次笔试没有在服务器执行，不能记为实际配置回滚成功。**
+
+错题整理：
+
+| 错误写法 | 正确写法 | 原因 |
+|---|---|---|
+| `mkdir app.conf` | `touch app.conf` 或通过重定向创建 | mkdir 创建目录，不是文件 |
+| `cp app.conf ../backup/ app.conf.v1.bak` | `cp app.conf ../backup/app.conf.v1.bak` | 路径和文件名之间不应加空格 |
+| `diff -s app.conf ../backup/ app.conf.v1.bak` | `diff -s app.conf ../backup/app.conf.v1.bak` | 同样会被拆成多余参数 |
+| rmdir 是创建目录 | rmdir 删除空目录 | 创建目录用 mkdir |
+
+正确流程参考（未执行的笔试修正答案，仅限实验目录；再次练习之前先检查文件是否已存在）：
+
+```bash
+pwd
+mkdir -p ~/devops-lab/config
+cd ~/devops-lab/config
+echo "PORT=8080
+MODE=production" > app.conf
+cat app.conf
+cp -i app.conf ../backup/app.conf.v1.bak
+echo "PORT=9999
+MODE=error" > app.conf
+cat app.conf ../backup/app.conf.v1.bak
+mv -i app.conf app.conf.failed
+cp -i ../backup/app.conf.v1.bak app.conf
+diff -s app.conf ../backup/app.conf.v1.bak
+rm -i app.conf.failed
+ls -lah . ../backup
+```
+
+下一课：用户、用户组、权限与 sudo。
+
 ## 四、实验结果
 
 | 检查项 | 实测 |
@@ -393,7 +474,7 @@ devops-lab/
 | 磁盘 | 40G，初次使用率 17%，复查 18% |
 | 失败单元 | 0 |
 
-已完成资源、失败单元、进程与实时负载检查，并完成一次磁盘占用排查。实验目录及模拟日志已建立，验证备份独立性、回滚行数及版本备份分类；下一步独立练习跨目录复制，再学习安全删除、权限、服务管理及监听端口。
+已完成资源、失败单元、进程与实时负载检查，并完成一次磁盘占用排查。实验目录及模拟日志已建立，验证备份独立性、回滚行数及版本备份分类；跨目录复制、内容一致性检查及安全删除测试文件均已完成；文件操作笔试 81/100，配置回滚综合题尚未实际执行。接下来学习用户权限、服务管理及监听端口。
 
 ## 参考资料
 
